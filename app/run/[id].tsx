@@ -109,7 +109,11 @@ export default function DeliveryRunExecutionScreen() {
     if (!assignment?.id) return;
     try {
       setConfirmingStopIndex(stop.stopIndex);
-      const res = await groupedDeliveryService.confirmPickupStop(assignment.id, stop.stopIndex, stop.sellerId);
+      const res = await groupedDeliveryService.confirmPickupStop({
+        assignmentId: assignment.id,
+        stopIndex: stop.stopIndex,
+        sellerId: stop.sellerId,
+      });
       Haptics.success();
       await fetchRunData();
       showAlert(
@@ -137,7 +141,13 @@ export default function DeliveryRunExecutionScreen() {
           order?.seller?.shop_latitude != null && order?.seller?.shop_longitude != null
             ? { lat: Number(order.seller.shop_latitude), lng: Number(order.seller.shop_longitude) }
             : null;
-        await deliveryService.verifyPickupOtp(assignment.id, otp, uploadedPhotoUrl, driverLocation || undefined, pickupCoords);
+        await deliveryService.verifyPickupWithOtpAndGps({
+          assignmentId: assignment.id,
+          enteredOtp: otp,
+          photoUrl: uploadedPhotoUrl,
+          driverCoords: driverLocation || undefined,
+          targetCoords: pickupCoords,
+        });
         Haptics.success();
         setIsOtpModalOpen(false);
         await fetchRunData();
@@ -147,7 +157,13 @@ export default function DeliveryRunExecutionScreen() {
           order?.delivery_lat != null && order?.delivery_lng != null
             ? { lat: Number(order.delivery_lat), lng: Number(order.delivery_lng) }
             : null;
-        await deliveryService.verifyDeliveryOtp(assignment.id, otp, uploadedPhotoUrl, driverLocation || undefined, dropoffCoords);
+        await deliveryService.verifyDeliveryWithOtpAndGps({
+          assignmentId: assignment.id,
+          enteredOtp: otp,
+          photoUrl: uploadedPhotoUrl,
+          driverCoords: driverLocation || undefined,
+          targetCoords: dropoffCoords,
+        });
         Haptics.success();
         setIsOtpModalOpen(false);
         await fetchRunData();
@@ -179,7 +195,13 @@ export default function DeliveryRunExecutionScreen() {
                 order?.delivery_lat != null && order?.delivery_lng != null
                   ? { lat: Number(order.delivery_lat), lng: Number(order.delivery_lng) }
                   : null;
-              await deliveryService.verifyDeliveryOtp(assignment.id, '', '', driverLocation || undefined, dropoffCoords);
+              await deliveryService.verifyDeliveryWithOtpAndGps({
+                assignmentId: assignment.id,
+                enteredOtp: '',
+                photoUrl: '',
+                driverCoords: driverLocation || undefined,
+                targetCoords: dropoffCoords,
+              });
               Haptics.success();
               await fetchRunData();
               showAlert(

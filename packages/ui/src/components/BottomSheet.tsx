@@ -68,6 +68,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         style={styles.backdrop}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        {/* Fond sombre cliquable pour fermer sans intercepter les clics intérieurs */}
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
           activeOpacity={1}

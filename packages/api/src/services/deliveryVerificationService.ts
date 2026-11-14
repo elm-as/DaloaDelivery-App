@@ -1,12 +1,13 @@
 import { supabase } from '../supabase';
 import { rpcOutcome } from '../lib/rpc';
 import { Coordinates } from '@daloa/types';
+import { DALOA_CENTER } from '@daloa/config';
 
 export interface VerifyPickupParams {
   assignmentId: string;
   enteredOtp: string;
   photoUrl: string;
-  driverCoords: Coordinates;
+  driverCoords?: Coordinates | null;
   /** @deprecated N'est plus utilisé : le contrôle de proximité GPS a été retiré. */
   targetCoords?: Coordinates | null;
 }
@@ -15,7 +16,7 @@ export interface VerifyDeliveryParams {
   assignmentId: string;
   enteredOtp: string;
   photoUrl: string;
-  driverCoords: Coordinates;
+  driverCoords?: Coordinates | null;
   /** @deprecated N'est plus utilisé : le contrôle de proximité GPS a été retiré. */
   targetCoords?: Coordinates | null;
 }
@@ -40,14 +41,15 @@ export const deliveryVerificationService = {
     // boutique étaient approximatives. L'OTP vendeur est la preuve de présence.
     // Les coordonnées restent transmises à la RPC, qui les archive.
 
+    const coords = params.driverCoords ?? DALOA_CENTER;
     // Tentative via fonction RPC Postgres atomique
     try {
       const { data: rpcRaw, error: rpcError } = await supabase.rpc('verify_pickup', {
         p_assignment_id: params.assignmentId,
         p_otp: trimmedOtp,
         p_photo_url: params.photoUrl,
-        p_gps_lat: params.driverCoords.lat,
-        p_gps_lng: params.driverCoords.lng,
+        p_gps_lat: coords.lat,
+        p_gps_lng: coords.lng,
       });
 
       const rpcData = rpcOutcome<{ attempts?: number; max_attempts?: number; distance?: number }>(rpcRaw);
@@ -106,14 +108,15 @@ export const deliveryVerificationService = {
     // Blocage GPS client retiré, comme pour le ramassage : c'est l'OTP acheteur
     // qui atteste la remise. La distance est archivée côté serveur pour l'audit.
 
+    const coords = params.driverCoords ?? DALOA_CENTER;
     // Tentative via fonction RPC Postgres atomique
     {
       const { data: rpcRaw, error: rpcError } = await supabase.rpc('verify_delivery', {
         p_assignment_id: params.assignmentId,
         p_otp: trimmedOtp,
         p_photo_url: params.photoUrl,
-        p_gps_lat: params.driverCoords.lat,
-        p_gps_lng: params.driverCoords.lng,
+        p_gps_lat: coords.lat,
+        p_gps_lng: coords.lng,
       });
 
       const rpcData = rpcOutcome<{ attempts?: number; max_attempts?: number; distance?: number }>(rpcRaw);
@@ -166,6 +169,10 @@ export const deliveryVerificationService = {
    * Signale un incident / litige sur une livraison
    */
   async reportIncident(assignmentId: string, reason: string): Promise<void> {
+    // Pas de repli en UPDATE direct : `delivery_assignments` refuse les écritures
+    // directes sur `status` (trigger `protect_delivery_assignments_columns`), donc
+    // le repli ne modifiait rien tout en signalant un succès. La RPC bascule aussi
+    // la commande en litige, ce que l'UPDATE ne faisait pas.
     const { data, error } = await supabase.rpc('report_delivery_dispute', {
       p_assignment_id: assignmentId,
       p_reason: reason,
@@ -190,7 +197,7 @@ export const deliveryVerificationService = {
     if (error) throw error;
     const res = rpcOutcome(data);
     if (res && !res.success) {
-      throw new Error((data as any)?.message || res.reason || 'Impossible de libérer cette course.');
+      throw new Error(res.message || res.reason || 'Impossible de libérer cette course.');
     }
   },
 

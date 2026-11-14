@@ -33,10 +33,14 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   const digits = value.split('');
   const isSixDigits = length >= 6;
 
+  // Les cases se réduisent sur les petits écrans : 6 × 44 px + espaces = 304 px,
+  // plus que la place disponible sur un téléphone de 320 px de large.
   const maxBox = isSixDigits ? 44 : 52;
   const boxWidth = rowWidth > 0 ? Math.min(maxBox, Math.floor((rowWidth - GAP * (length - 1)) / length)) : maxBox;
   const boxSize = { width: boxWidth, height: Math.round(boxWidth * 1.15) };
 
+  // Laisse le temps au BottomSheet (animation slide du Modal natif ~300ms)
+  // de terminer sa transition avant de requérir le focus du clavier.
   useEffect(() => {
     if (autoFocus) {
       const timer = setTimeout(() => {
@@ -60,6 +64,11 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   return (
     <Pressable onPress={handleFocus} style={styles.container}>
       <View style={styles.inputWrapper}>
+        {/*
+          Cases visuelles pass-through :
+          pointerEvents="none" garantit que les View n'interceptent aucun événement tactile.
+          Le clic traverse directement vers le TextInput natif placé au-dessus.
+        */}
         <View
           style={styles.boxesContainer}
           pointerEvents="none"
@@ -142,6 +151,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     color: 'transparent',
     backgroundColor: 'transparent',
+    // Certains Android ignorent `color: 'transparent'` : taille 1 évite l'écho visuel derrière les cases.
     fontSize: 1,
     textAlign: 'center',
     zIndex: 20,
