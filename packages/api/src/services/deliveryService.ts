@@ -87,6 +87,13 @@ export const deliveryService = {
 
     if (error) throw error;
 
+    // Espèces d'une tournée groupée : somme de toutes ses commandes.
+    const groupCash = new Map<string, number>();
+    (data || []).forEach((item: any) => {
+      const gid = item.delivery_group_id || item.orders?.delivery_group_id;
+      if (gid) groupCash.set(gid, (groupCash.get(gid) || 0) + (Number(item.orders?.total_amount) || 0));
+    });
+
     // Dédoublonnage des tournées groupées : une seule carte par `delivery_group_id`.
     const seenGroups = new Set<string>();
     const deduplicated = (data || []).filter((item: any) => {
@@ -101,7 +108,18 @@ export const deliveryService = {
       deduplicated.flatMap((item: any) => [item.orders?.seller, item.orders?.buyer])
     );
 
-    return deduplicated.map(mapAvailableDeliveryRun);
+    return deduplicated.map((item: any) => {
+      const run = mapAvailableDeliveryRun(item);
+      const gid = item.delivery_group_id || item.orders?.delivery_group_id;
+      const orderTotal = gid ? groupCash.get(gid) || 0 : Number(item.orders?.total_amount) || 0;
+      if (run.isExpress) {
+        if (!run.isCod) return run;
+        return run.payerRole === 'recipient'
+          ? { ...run, cashToCollect: orderTotal || run.deliveryPrice, cashAt: 'dropoff' as const }
+          : { ...run, cashToCollect: orderTotal || run.deliveryPrice, cashAt: 'pickup' as const };
+      }
+      return run.isCod ? { ...run, cashToCollect: orderTotal, cashAt: 'dropoff' as const } : run;
+    });
   },
 
   /**

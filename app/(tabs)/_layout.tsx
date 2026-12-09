@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { Platform, View, Text, StyleSheet } from 'react-native';
-import { Home, Search, Truck, Package, User } from 'lucide-react-native';
+import { Home, Search, Truck, List, Wallet, User } from 'lucide-react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -66,7 +66,7 @@ export default function DeliveryTabLayout() {
   const { data: runsBrief } = useAvailableRunsBrief(isDriver);
   const availableCount = isDriver ? runsBrief?.count ?? 0 : 0;
 
-  /* Course en cours d'acheminement → pastille sur « Livraisons ». */
+  /* Course en cours → pastille sur « Accueil », qui l'affiche en tête. */
   const { data: activeRun } = useActiveDriverRun(isDriver ? driverProfile?.id : null);
   const activeRunCount = activeRun ? 1 : 0;
 
@@ -98,7 +98,8 @@ export default function DeliveryTabLayout() {
         },
       }}
     >
-      {/* ── ONGLETS PUBLICS (Affichés si non-livreur) ── */}
+      {/* Maquette DriverTabBar : Accueil · Courses · Gains · Profil (livreur).
+          Hors connexion livreur : Accueil, Annuaire et Livreur. */}
       <Tabs.Screen
         name="index"
         options={{
@@ -114,7 +115,6 @@ export default function DeliveryTabLayout() {
           ),
         }}
       />
-
       <Tabs.Screen
         name="annuaire"
         options={{
@@ -130,8 +130,6 @@ export default function DeliveryTabLayout() {
           ),
         }}
       />
-
-      {/* ── CONSOLE LIVREUR / DEVENIR LIVREUR ── */}
       <Tabs.Screen
         name="livreur"
         options={{
@@ -142,34 +140,31 @@ export default function DeliveryTabLayout() {
               color={color}
               focused={focused}
               pillColor={accent[50]}
-              badgeCount={availableCount}
-            />
-          ),
-        }}
-      />
-
-      {/* ── ONGLETS SPÉCIFIQUES LIVREUR CONNECTÉ (Livraisons & Profil) ── */}
-      {/* « Mes livraisons » : les courses DU livreur (en cours + terminées),
-          exactement comme /livraisons sur le web. L'onglet montrait auparavant
-          les courses disponibles à accepter — un libellé qui ne correspondait
-          pas à son contenu. */}
-      <Tabs.Screen
-        name="history"
-        options={{
-          href: isDriver ? undefined : null,
-          title: 'Livraisons',
-          tabBarIcon: ({ color, focused }) => (
-            <DeliveryTabIcon
-              icon={Package}
-              color={color}
-              focused={focused}
-              pillColor={accent[50]}
               badgeCount={activeRunCount}
             />
           ),
         }}
       />
-
+      <Tabs.Screen
+        name="available"
+        options={{
+          href: isDriver ? undefined : null,
+          title: 'Courses',
+          tabBarIcon: ({ color, focused }) => (
+            <DeliveryTabIcon icon={List} color={color} focused={focused} pillColor={accent[50]} badgeCount={availableCount} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="earnings"
+        options={{
+          href: isDriver ? undefined : null,
+          title: 'Gains',
+          tabBarIcon: ({ color, focused }) => (
+            <DeliveryTabIcon icon={Wallet} color={color} focused={focused} pillColor={accent[50]} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="profile"
         options={{
@@ -185,21 +180,12 @@ export default function DeliveryTabLayout() {
           ),
         }}
       />
-
-      {/* ── ROUTES INTERNES LIVREUR (Masquées de la barre) ── */}
-      {/* File des offres à accepter : atteinte depuis l'accueil livreur. */}
+      {/* Mes livraisons : atteintes depuis l'accueil (course en cours) et le profil. */}
       <Tabs.Screen
-        name="available"
+        name="history"
         options={{
           href: null,
-          title: 'Courses disponibles',
-        }}
-      />
-      <Tabs.Screen
-        name="earnings"
-        options={{
-          href: null,
-          title: 'Gains',
+          title: 'Livraisons',
         }}
       />
     </Tabs>

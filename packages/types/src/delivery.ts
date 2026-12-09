@@ -108,6 +108,9 @@ export interface AvailableDeliveryRun {
   groupTotalStops?: number;
   groupCompletedStops?: number;
   groupedStops?: GroupedPickupStop[];
+  /** Espèces à encaisser : chez le client (commande en espèces, toutes boutiques comprises) ou au ramassage (Express payé par l'expéditeur). */
+  cashToCollect?: number | null;
+  cashAt?: 'pickup' | 'dropoff' | null;
 }
 
 export interface GroupedPickupStop {

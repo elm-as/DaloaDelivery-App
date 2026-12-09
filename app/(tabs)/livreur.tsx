@@ -1,30 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  RefreshControl,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import { Moon, Package, MapPin, RefreshCw } from 'lucide-react-native';
-import { colors, radii, DeliveryOrderCard, Skeleton, showAlert } from '@daloa/ui';
-import { DALOA_CENTER } from '@daloa/config';
-import { Haptics, isLocationInDaloa, withTimeout, GPS_TIMEOUT_MS } from '@daloa/utils';
-import { useDriverDailyStats, useAvailableRuns, deliveryService } from '@daloa/api';
+import { colors, showAlert } from '@daloa/ui';
+import { Haptics, withTimeout, GPS_TIMEOUT_MS } from '@daloa/utils';
+import { useDriverDailyStats, useAvailableRuns, useActiveDriverRun, deliveryService } from '@daloa/api';
 import { AvailableDeliveryRun } from '@daloa/types';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
 import { DeliveryTopBar } from '../../src/components/DeliveryTopBar';
-import { DriverHeroHeader } from '../../src/components/DriverHeroHeader';
-import { DeliveryMap } from '../../src/components/map/DeliveryMap';
 import { styles } from '../../src/components/livreur/livreurStyles';
 import { isCurfewActive } from '../../src/utils/security';
-import { LivreurDailySummary } from '../../src/components/livreur/LivreurDailySummary';
-import { LivreurStatsGrid } from '../../src/components/livreur/LivreurStatsGrid';
 import { DriverGuestView } from '../../src/components/livreur/DriverGuestView';
+import { DriverHome } from '../../src/components/livreur/DriverHome';
 
 export default function LivreurTabScreen() {
   const router = useRouter();
@@ -33,7 +21,6 @@ export default function LivreurTabScreen() {
     refreshDriverProfile, isLoading,
   } = useDriverAuth();
 
-  const [activeTab, setActiveTab] = useState<'liste' | 'carte'>('liste');
   const [locating, setLocating] = useState(false);
 
   const { data: stats, refetch: refetchStats, isRefetching } = useDriverDailyStats(driverProfile?.id);
@@ -43,6 +30,7 @@ export default function LivreurTabScreen() {
   );
 
   const runList: AvailableDeliveryRun[] = availableRuns || [];
+  const { data: activeRun, refetch: refetchActive } = useActiveDriverRun(driverProfile?.id);
 
   const sortedRuns = useMemo(() => {
     const zones = driverProfile?.coverage_zones || [];
@@ -60,40 +48,8 @@ export default function LivreurTabScreen() {
     return [...runList].sort((a, b) => Number(inZone(b)) - Number(inZone(a)));
   }, [runList, driverProfile?.coverage_zones]);
 
-  const mapDrivers = useMemo(() => {
-    const coords: any = driverLocation || driverProfile?.current_location;
-    if (!coords || typeof coords.lat !== 'number' || typeof coords.lng !== 'number') return [];
-    const validLat = isLocationInDaloa(coords.lat, coords.lng) ? coords.lat : DALOA_CENTER.lat;
-    const validLng = isLocationInDaloa(coords.lat, coords.lng) ? coords.lng : DALOA_CENTER.lng;
-    return [{
-      id: driverProfile?.id || 'me',
-      name: driverProfile?.name || 'Ma position',
-      vehicle: driverProfile?.vehicle_type || 'Moto',
-      rating: Number(driverProfile?.rating) || 5,
-      lat: validLat,
-      lng: validLng,
-    }];
-  }, [driverLocation, driverProfile]);
-
-  const mapOrders = useMemo(
-    () =>
-      sortedRuns.flatMap((run) => {
-        const coords = run.pickupCoordinates;
-        if (!coords) return [];
-        return [{
-          id: run.assignmentId,
-          netPrice: run.driverNetGain,
-          pickup: run.pickupLocation,
-          dropoff: run.dropoffLocation,
-          lat: coords.lat,
-          lng: coords.lng,
-        }];
-      }),
-    [sortedRuns]
-  );
-
   const handleRefresh = async () => {
-    await Promise.all([refetchStats(), refetchRuns(), refreshDriverProfile()]);
+    await Promise.all([refetchStats(), refetchRuns(), refetchActive(), refreshDriverProfile()]);
   };
 
   const handleUpdateLocation = async () => {
@@ -129,27 +85,6 @@ export default function LivreurTabScreen() {
     }
   };
 
-  const handleAcceptRun = async (assignmentId: string) => {
-    if (isCurfewActive()) {
-      showAlert('Sécurité Nocturne', 'Les livraisons sont suspendues entre 22h30 et 05h30 pour votre sécurité.');
-      return;
-    }
-    if (!driverProfile?.id) {
-      showAlert('Erreur', 'Profil livreur introuvable.');
-      return;
-    }
-
-    try {
-      await deliveryService.acceptRun(assignmentId, driverProfile.id);
-      Haptics.success();
-      await refetchRuns();
-      router.push(`/run/${assignmentId}` as any);
-    } catch (err: any) {
-      showAlert('Acceptation impossible', err?.message || 'Un autre coursier vient d’accepter cette course.');
-      refetchRuns();
-    }
-  };
-
   if (isLoading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
@@ -173,14 +108,6 @@ export default function LivreurTabScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <DeliveryTopBar />
-      <DriverHeroHeader
-        driverProfile={driverProfile}
-        isOnline={isOnline}
-        onToggleOnline={() => toggleOnlineStatus(!isOnline)}
-        onRefresh={handleRefresh}
-        isRefreshing={isRefetching}
-      />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -194,123 +121,28 @@ export default function LivreurTabScreen() {
         }
       >
         <View style={styles.contentPad}>
-          <LivreurDailySummary earningsToday={stats?.earningsToday || 0} />
-
-          <LivreurStatsGrid
-            driverProfile={driverProfile}
+          <DriverHome
+            name={driverProfile?.name}
+            zones={driverProfile?.coverage_zones || []}
+            isOnline={isOnline}
+            onToggleOnline={() => toggleOnlineStatus(!isOnline)}
+            curfew={curfew}
+            activeRun={activeRun as any}
+            onOpenActiveRun={() => activeRun && router.push(`/run/${(activeRun as any).assignmentId}` as any)}
+            runsToday={stats?.completedRunsToday || 0}
+            earnedToday={stats?.earningsToday || 0}
+            runs={sortedRuns}
+            driverLocation={driverLocation}
+            onOpenRuns={() => router.push('/(tabs)/available' as any)}
+            balance={stats?.totalAvailableBalance || 0}
+            onOpenGains={() => router.push('/(tabs)/earnings' as any)}
+            rating={driverProfile?.total_reviews ? driverProfile?.rating : null}
+            totalRuns={stats?.totalCompletedRuns ?? 0}
             hasLocation={hasLocation}
             locating={locating}
             onUpdateLocation={handleUpdateLocation}
           />
-
-          <View style={styles.runsHeaderRow}>
-            <Text style={styles.runsHeaderTitle}>Courses disponibles</Text>
-            {!curfew && sortedRuns.length > 0 && (
-              <View style={styles.runsCountPill}>
-                <Text style={styles.runsCountText}>{sortedRuns.length}</Text>
-              </View>
-            )}
-          </View>
-
-          {curfew ? (
-            <View style={styles.curfewCard}>
-              <Moon size={22} color={colors.primary[700]} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.curfewTitle}>Couvre-feu de sécurité (22h30 à 05h30)</Text>
-                <Text style={styles.curfewSub}>
-                  Les attributions de courses sont automatiquement suspendues durant la nuit pour protéger les livreurs et les marchandises à Daloa.
-                </Text>
-              </View>
-            </View>
-          ) : (
-            <>
-              <View style={styles.segmented}>
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    Haptics.selection();
-                    setActiveTab('liste');
-                  }}
-                  style={[styles.segmentedItem, activeTab === 'liste' && styles.segmentedItemActive]}
-                >
-                  <Package size={15} color={activeTab === 'liste' ? colors.primary[700] : colors.text.muted} />
-                  <Text style={[styles.segmentedText, activeTab === 'liste' && styles.segmentedTextActive]}>
-                    Liste ({sortedRuns.length})
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    Haptics.selection();
-                    setActiveTab('carte');
-                  }}
-                  style={[styles.segmentedItem, activeTab === 'carte' && styles.segmentedItemActive]}
-                >
-                  <MapPin size={15} color={activeTab === 'carte' ? colors.primary[700] : colors.text.muted} />
-                  <Text style={[styles.segmentedText, activeTab === 'carte' && styles.segmentedTextActive]}>
-                    Carte en direct
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {activeTab === 'carte' ? (
-                <DeliveryMap drivers={mapDrivers} orders={mapOrders} height={400} />
-              ) : runsLoading ? (
-                <View style={{ gap: 12 }}>
-                  <Skeleton width="100%" height={160} borderRadius={radii['2xl']} />
-                  <Skeleton width="100%" height={160} borderRadius={radii['2xl']} />
-                </View>
-              ) : sortedRuns.length === 0 ? (
-                <View style={styles.emptyRunsCard}>
-                  <View style={styles.emptyRunsIcon}>
-                    <Package size={30} color={colors.grey[300]} />
-                  </View>
-                  <Text style={styles.emptyRunsTitle}>Aucune course pour le moment</Text>
-                  <Text style={styles.emptyRunsSub}>
-                    Restez en ligne, les nouvelles livraisons dans vos zones apparaîtront ici automatiquement avec une alerte sonore.
-                  </Text>
-                  <TouchableOpacity style={styles.emptyRunsBtn} activeOpacity={0.8} onPress={handleRefresh}>
-                    <RefreshCw size={13} color={colors.text.body} />
-                    <Text style={styles.emptyRunsBtnText}>Actualiser</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                sortedRuns.map((run) => (
-                  <DeliveryOrderCard
-                    key={run.assignmentId}
-                    order={{
-                      id: run.assignmentId,
-                      status: 'awaiting_pickup',
-                      delivery_price: run.deliveryPrice,
-                      pickup_location: run.pickupLocation,
-                      dropoff_location: run.dropoffLocation,
-                      pickup_lat: run.pickupCoordinates?.lat,
-                      pickup_lng: run.pickupCoordinates?.lng,
-                      dropoff_lat: run.dropoffCoordinates?.lat,
-                      dropoff_lng: run.dropoffCoordinates?.lng,
-                      seller_phone: run.sellerPhone,
-                      buyer_phone: run.buyerPhone,
-                      created_at: run.createdAt,
-                      is_express: (run as any).isExpress,
-                      package_description: (run as any).packageDescription,
-                      package_type: (run as any).packageType,
-                      sender_name: (run as any).senderName,
-                      recipient_name: (run as any).recipientName,
-                      payer_role: (run as any).payerRole,
-                      is_grouped: (run as any).isGrouped,
-                      group_total_stops: (run as any).groupTotalStops,
-                      group_completed_stops: (run as any).groupCompletedStops,
-                    }}
-                    onPress={() => handleAcceptRun(run.assignmentId)}
-                    onAccept={() => handleAcceptRun(run.assignmentId)}
-                  />
-                ))
-              )}
-            </>
-          )}
         </View>
-
         <View style={{ height: 32 }} />
       </ScrollView>
     </SafeAreaView>
