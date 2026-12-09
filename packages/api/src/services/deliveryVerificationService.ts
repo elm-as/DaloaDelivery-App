@@ -19,11 +19,16 @@ export interface VerifyDeliveryParams {
   driverCoords?: Coordinates | null;
   /** @deprecated N'est plus utilisé : le contrôle de proximité GPS a été retiré. */
   targetCoords?: Coordinates | null;
+  /** Tournée : commandes que le client refuse à la porte (article abîmé, pas conforme…). */
+  refusedOrderIds?: string[];
+  refusalReason?: string;
 }
 
 export interface VerificationResult {
   success: boolean;
   message?: string;
+  /** Articles refusés à rapporter à leur boutique. */
+  returns?: Array<{ orderId: string; sellerId: string; shopName: string }>;
 }
 
 /**
@@ -67,6 +72,12 @@ export const deliveryVerificationService = {
             throw new Error(
               `Distance GPS non conforme (${Math.round(rpcData.distance || 0)}m). Rapprochez-vous du point de retrait.`
             );
+          }
+          if (rpcData.reason === 'stops_pending') {
+            throw new Error('Il reste des boutiques à collecter. Collectez-les ou signalez le problème sur l’arrêt.');
+          }
+          if (rpcData.reason === 'all_refused') {
+            throw new Error('Le client refuse tout : utilisez « Le client refuse la commande ».');
           }
           if (rpcData.reason === 'photo_required') {
             throw new Error('Une photo de preuve du colis est obligatoire.');
@@ -117,7 +128,10 @@ export const deliveryVerificationService = {
         p_photo_url: params.photoUrl,
         p_gps_lat: coords.lat,
         p_gps_lng: coords.lng,
-      });
+        ...(params.refusedOrderIds?.length
+          ? { p_refused_order_ids: params.refusedOrderIds, p_refusal_reason: params.refusalReason || 'Refusé par le client' }
+          : {}),
+      } as any);
 
       const rpcData = rpcOutcome<{ attempts?: number; max_attempts?: number; distance?: number }>(rpcRaw);
       if (!rpcError && rpcData) {
@@ -141,9 +155,13 @@ export const deliveryVerificationService = {
           throw new Error(rpcData.reason || 'Vérification de livraison refusée par le serveur.');
         }
 
+        const returns = Array.isArray((rpcData as any).returns)
+          ? (rpcData as any).returns.map((r: any) => ({ orderId: r.order_id, sellerId: r.seller_id, shopName: String(r.shop_name || 'Boutique').trim() }))
+          : [];
         return {
           success: true,
           message: 'Livraison validée avec succès ! Les fonds sont débloqués.',
+          returns,
         };
       }
 

@@ -19,6 +19,8 @@ export interface OtpVerificationModalProps {
   initialCode?: string;
   onSubmit: (otp: string, photoUri: string, photoBase64?: string | null) => Promise<void>;
   loading?: boolean;
+  /** Tournée : nom de la boutique dont on saisit le code de collecte. */
+  partyName?: string;
 }
 
 export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
@@ -28,6 +30,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   initialCode = '',
   onSubmit,
   loading = false,
+  partyName,
 }) => {
   const [otpCode, setOtpCode] = useState(initialCode);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -52,8 +55,10 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   }, [visible, initialCode]);
 
   const isPickup = type === 'pickup';
-  const modalTitle = isPickup ? 'Code Vendeur (6 chiffres)' : 'Code Client (6 chiffres)';
-  const personRole = isPickup ? 'le vendeur' : 'le client';
+  const modalTitle = partyName
+    ? `Code de collecte · ${partyName}`
+    : isPickup ? 'Code Vendeur (6 chiffres)' : 'Code Client (6 chiffres)';
+  const personRole = partyName || (isPickup ? 'le vendeur' : 'le client');
 
   const handleTakePhoto = async () => {
     Haptics.lightImpact();

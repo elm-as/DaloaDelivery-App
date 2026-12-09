@@ -86,7 +86,8 @@ export const groupedDeliveryService = {
         latitude: s.latitude ? Number(s.latitude) : null,
         longitude: s.longitude ? Number(s.longitude) : null,
         phone: s.phone || s.seller_phone,
-        status: s.status === 'picked_up' ? 'picked_up' : 'pending',
+        status: s.status === 'picked_up' || s.status === 'cancelled' ? s.status : 'pending',
+        cancelReason: s.cancel_reason ?? null,
         pickedUpAt: s.picked_up_at,
         notes: s.notes,
       }));
@@ -131,6 +132,41 @@ export const groupedDeliveryService = {
    * @param params Identifiant de course, index d'arrêt, vendeur, note et OTP optionnels.
    * @returns Avancement de la tournée groupée après validation.
    */
+  /**
+   * Le livreur ne peut pas collecter une boutique (fermée, article absent…).
+   * La commande de cette boutique est annulée (remboursée si payée en ligne)
+   * et la tournée continue avec les autres.
+   */
+  async skipPickupStop(params: {
+    assignmentId: string;
+    sellerId: string;
+    reason: 'shop_closed' | 'item_missing' | 'seller_unreachable' | 'item_damaged';
+    notes?: string;
+  }): Promise<{ completedStops: number; totalStops: number; allCompleted: boolean; runCancelled: boolean; refunded: boolean }> {
+    const { data, error } = await supabase.rpc('skip_grouped_pickup_stop' as any, {
+      p_assignment_id: params.assignmentId,
+      p_seller_id: params.sellerId,
+      p_reason: params.reason,
+      p_notes: params.notes?.trim() || null,
+    } as any);
+    if (error) throw new Error(error.message || 'Signalement impossible');
+    const payload = data as any;
+    if (!payload?.success) {
+      throw new Error(
+        payload?.reason === 'invalid_status'
+          ? 'Cette boutique est déjà collectée ou retirée.'
+          : 'Signalement impossible pour cette boutique.'
+      );
+    }
+    return {
+      completedStops: Number(payload.completed_stops) || 0,
+      totalStops: Number(payload.total_stops) || 0,
+      allCompleted: Boolean(payload.all_completed),
+      runCancelled: Boolean(payload.run_cancelled),
+      refunded: Boolean(payload.refunded),
+    };
+  },
+
   async confirmPickupStop(params: ConfirmStopParams): Promise<ConfirmStopResult> {
     const { data, error } = await supabase.rpc('confirm_grouped_pickup_stop' as any, {
       p_assignment_id: params.assignmentId,
