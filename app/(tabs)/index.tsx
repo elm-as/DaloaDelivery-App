@@ -151,7 +151,7 @@ export default function HomeScreen() {
         <View style={styles.searchWrapper}>
           <TouchableOpacity activeOpacity={0.9} onPress={handleSearchPress} style={styles.floatingSearch}>
             <View style={styles.searchIconWrap}>
-              <Search size={18} color={colors.primary.DEFAULT} strokeWidth={2.4} />
+              <Search size={18} color={colors.primary.DEFAULT} strokeWidth={2.5} />
             </View>
             <Text style={styles.searchPlaceholder}>Rechercher un livreur, un quartier à Daloa...</Text>
           </TouchableOpacity>
@@ -167,7 +167,7 @@ export default function HomeScreen() {
           </View>
           <TouchableOpacity onPress={() => router.push('/(tabs)/annuaire')} style={styles.seeAllBtn}>
             <Text style={styles.seeAllText}>Voir tout ({onlineLivreurs.length})</Text>
-            <ChevronRight size={14} color={colors.primary.DEFAULT} strokeWidth={2.2} />
+            <ChevronRight size={14} color={colors.primary.DEFAULT} strokeWidth={2} />
           </TouchableOpacity>
         </View>
 

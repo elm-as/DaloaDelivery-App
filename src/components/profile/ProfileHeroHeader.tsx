@@ -110,7 +110,7 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
             </View>
           ) : (
             <View style={styles.cameraBadge}>
-              <Camera size={13} color={colors.text.inverse} strokeWidth={2.2} />
+              <Camera size={13} color={colors.text.inverse} strokeWidth={2} />
             </View>
           )}
         </TouchableOpacity>
@@ -141,14 +141,14 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
           </View>
 
           <View style={styles.heroMetaRow}>
-            <Phone size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2.2} />
+            <Phone size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2} />
             <AppText variant="caption" color="rgba(255, 255, 255, 0.85)">
               {driverProfile?.phone || user?.email || 'Non renseigné'}
             </AppText>
           </View>
 
           <View style={styles.heroMetaRow}>
-            <VehicleIcon size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2.2} />
+            <VehicleIcon size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2} />
             <AppText variant="caption" color="rgba(255, 255, 255, 0.85)">
               {driverProfile?.vehicle_type?.toUpperCase() || 'MOTO'} · Daloa
             </AppText>

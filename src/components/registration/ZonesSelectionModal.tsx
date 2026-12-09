@@ -81,7 +81,7 @@ export const ZonesSelectionModal: React.FC<Props> = ({
                   <Text style={[styles.zonePillText, isSelected && styles.zonePillTextSelected]}>
                     {zone}
                   </Text>
-                  {isSelected && <Check size={14} color={colors.text.inverse} strokeWidth={3} />}
+                  {isSelected && <Check size={14} color={colors.text.inverse} strokeWidth={2.5} />}
                 </TouchableOpacity>
               );
             })}

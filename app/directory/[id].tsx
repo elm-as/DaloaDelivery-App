@@ -140,7 +140,7 @@ export default function DelivererDetailScreen() {
 
           {/* Type de véhicule */}
           <View style={styles.vehiclePill}>
-            <Bike size={14} color={colors.text.inverse} strokeWidth={2.2} />
+            <Bike size={14} color={colors.text.inverse} strokeWidth={2} />
             <Text style={styles.vehiclePillText}>
               {deliverer.vehicle_type?.toUpperCase() || 'MOTO'}
             </Text>

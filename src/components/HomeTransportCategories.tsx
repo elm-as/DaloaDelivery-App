@@ -42,7 +42,7 @@ export const HomeTransportCategories: React.FC<HomeTransportCategoriesProps> = (
               accessibilityLabel={`Filtrer par ${cat.label}`}
             >
               <View style={[styles.iconWrap, { backgroundColor: cat.bg }]}>
-                <Icon size={22} color={cat.color} strokeWidth={2.2} />
+                <Icon size={22} color={cat.color} strokeWidth={2} />
               </View>
               <AppText
                 variant="caption"

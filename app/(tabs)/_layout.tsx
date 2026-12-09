@@ -45,7 +45,7 @@ function DeliveryTabIcon({
     <View style={styles.iconWrapper}>
       <Animated.View style={[styles.activePill, { backgroundColor: pillColor }, pillStyle]} />
       <Animated.View style={iconStyle}>
-        <Icon size={21} color={color} strokeWidth={focused ? 2.5 : 1.8} />
+        <Icon size={21} color={color} strokeWidth={focused ? 2.5 : 2} />
       </Animated.View>
       {badgeCount > 0 && (
         <View style={styles.badge}>

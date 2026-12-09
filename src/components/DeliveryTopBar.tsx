@@ -59,7 +59,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
             style={styles.iconCircle}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.body} strokeWidth={2.2} />
+            <ArrowLeft size={18} color={colors.text.body} strokeWidth={2} />
           </TouchableOpacity>
         )}
 

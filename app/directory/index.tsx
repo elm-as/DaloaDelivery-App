@@ -85,7 +85,7 @@ export default function DeliverersDirectoryScreen() {
                 </View>
 
                 <View style={styles.vehicleRow}>
-                  <Bike size={12} color={colors.primary[700]} strokeWidth={2.2} />
+                  <Bike size={12} color={colors.primary[700]} strokeWidth={2} />
                   <Text style={styles.vehicle}>{d.vehicle_type?.toUpperCase() || 'MOTO'}</Text>
                 </View>
                 <RatingStars rating={d.rating ?? 0} totalReviews={d.total_reviews ?? 0} size={11} />

@@ -139,7 +139,7 @@ export const ServiceInfoStep: React.FC<Props> = ({
         style={styles.termsRow}
       >
         <View style={[styles.checkbox, termsAccepted && styles.checkboxActive]}>
-          {termsAccepted && <Check size={14} color={colors.text.inverse} strokeWidth={3} />}
+          {termsAccepted && <Check size={14} color={colors.text.inverse} strokeWidth={2.5} />}
         </View>
         <Text style={styles.termsText}>
           J'accepte les{' '}

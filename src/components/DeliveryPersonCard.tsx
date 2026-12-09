@@ -63,15 +63,15 @@ export const DeliveryPersonCard: React.FC<DeliveryPersonCardProps> = ({
   const renderVehicleIcon = () => {
     const v = vehicle.toLowerCase();
     if (v.includes('vélo') || v.includes('velo')) {
-      return <Bike size={12} color={colors.grey[600]} strokeWidth={2.2} />;
+      return <Bike size={12} color={colors.grey[600]} strokeWidth={2} />;
     }
     if (v.includes('voiture') || v.includes('car')) {
-      return <Car size={12} color={colors.grey[600]} strokeWidth={2.2} />;
+      return <Car size={12} color={colors.grey[600]} strokeWidth={2} />;
     }
     if (v.includes('triporteur')) {
-      return <Truck size={12} color={colors.grey[600]} strokeWidth={2.2} />;
+      return <Truck size={12} color={colors.grey[600]} strokeWidth={2} />;
     }
-    return <Bike size={12} color={colors.grey[600]} strokeWidth={2.2} />;
+    return <Bike size={12} color={colors.grey[600]} strokeWidth={2} />;
   };
 
   const firstZone = person.district || (person.coverage_zones && person.coverage_zones[0]);
