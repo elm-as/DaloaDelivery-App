@@ -20,6 +20,12 @@ import { makePhoneCall, openExternalGps } from '../../src/utils/navigationHelper
 import { driverLocationTracker } from '../../src/services/driverLocationTracker';
 import { useDeliveryRun } from '../../src/hooks/useDeliveryRun';
 import { runStyles as styles } from '../../src/components/run/runStyles';
+import { isFestiveSeason, festiveGreeting } from '../../src/lib/season';
+
+/** Pendant les fêtes (15 décembre au 6 janvier), un mot de l'équipe après une livraison. */
+function festiveNote(): string {
+  return isFestiveSeason() ? `\n\n${festiveGreeting()} et merci pour votre travail 🎄` : '';
+}
 
 const RUN_STAGE_LABELS: Record<string, string> = {
   pending_seller_confirmation: 'En attente du vendeur',
@@ -167,7 +173,7 @@ export default function DeliveryRunExecutionScreen() {
         Haptics.success();
         setIsOtpModalOpen(false);
         await fetchRunData();
-        showAlert('Livraison réussie ! 🚀', 'Félicitations ! Vos gains ont été crédités sur votre solde.', [
+        showAlert('Livraison réussie ! 🚀', `Félicitations ! Vos gains ont été crédités sur votre solde.${festiveNote()}`, [
           { text: 'Voir mes courses', onPress: () => router.replace('/(tabs)/livreur') },
         ]);
       }
@@ -206,7 +212,7 @@ export default function DeliveryRunExecutionScreen() {
               await fetchRunData();
               showAlert(
                 'Livraison validée',
-                `L'encaissement de ${formatFCFA(amount)} est enregistré. Remettez au vendeur sa part selon votre accord.`,
+                `L'encaissement de ${formatFCFA(amount)} est enregistré. Remettez au vendeur sa part selon votre accord.${festiveNote()}`,
                 [{ text: 'Voir mes courses', onPress: () => router.replace('/(tabs)/livreur') }]
               );
             } catch (err: any) {
