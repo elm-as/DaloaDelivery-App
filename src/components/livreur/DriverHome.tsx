@@ -5,7 +5,14 @@ import { ChevronRight, MapPin, Moon, Navigation, Star, Target, Wallet } from 'lu
 import { AvailableDeliveryRun, Coordinates } from '@daloa/types';
 import { AppPressable, AppText, BottomSheet, colors, radii, spacing, typography } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
-import { distanceFromDriver } from '../runs/RunOffer';
+import { PRICING_CONFIG, calculateDeliveryFee } from '@daloa/config';
+import { distanceFromDriver, runMinutes } from '../runs/RunOffer';
+
+/** Gain net d'une course type de 5 km, quand on n'a pas encore de moyenne du jour. */
+const TYPICAL_GAIN = (() => {
+  const fee = calculateDeliveryFee(5);
+  return fee - Math.round(fee * PRICING_CONFIG.delivery.driverCommissionRate);
+})();
 
 const GOAL_KEY = 'driver_daily_goal';
 const GOAL_CHOICES = [4, 6, 8, 10, 12, 15];
@@ -82,13 +89,19 @@ export function DriverHome(p: Props) {
     .map((r) => distanceFromDriver(r, p.driverLocation))
     .filter((d): d is number => d != null)
     .sort((a, b) => a - b)[0];
-  const groupedCount = p.runs.filter((r) => r.isGrouped).length;
+  const best = p.runs.reduce<AvailableDeliveryRun | null>(
+    (b, r) => (!b || (Number(r.driverNetGain) || 0) > (Number(b.driverNetGain) || 0) ? r : b),
+    null,
+  );
+  const fastest = p.runs.length > 0 ? Math.min(...p.runs.map(runMinutes)) : null;
   const runsSub = [
-    nearest != null ? `La plus proche à ${formatDistance(nearest)}` : null,
-    groupedCount > 0 ? `dont ${groupedCount} groupée${groupedCount > 1 ? 's' : ''}` : null,
+    fastest != null ? `dès ${fastest} min` : null,
+    nearest != null ? `la plus proche à ${formatDistance(nearest)}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
+  const avgGain = p.runsToday > 0 && p.earnedToday > 0 ? Math.round(p.earnedToday / p.runsToday) : TYPICAL_GAIN;
+  const leftGain = Math.round((left * avgGain) / 50) * 50;
 
   return (
     <View style={styles.wrap}>
@@ -132,9 +145,9 @@ export function DriverHome(p: Props) {
           <AppText variant="caption" color={colors.text.body}>
             {p.isOnline
               ? p.zones.length > 0
-                ? `Vous recevez les courses de ${p.zones.slice(0, 3).join(', ')}`
-                : 'Vous recevez les courses de Daloa'
-              : 'Touchez pour recevoir des courses'}
+                ? p.zones.slice(0, 3).join(', ')
+                : 'Tout Daloa'
+              : 'Touchez pour gagner de l’argent'}
           </AppText>
         </View>
         <View style={[styles.switch, p.isOnline && styles.switchOn]}>
@@ -146,7 +159,7 @@ export function DriverHome(p: Props) {
         <View style={[styles.card, styles.curfew]}>
           <Moon size={20} color={colors.primary[700]} />
           <AppText variant="caption" color={colors.text.body} style={styles.flex}>
-            Pause de nuit : pas de nouvelles courses entre 22 h 30 et 5 h 30. Reprise à 5 h 30.
+            Pause de nuit. Les courses reprennent à 5 h 30.
           </AppText>
         </View>
       )}
@@ -168,7 +181,7 @@ export function DriverHome(p: Props) {
           <AppText style={styles.earned}>{formatFCFA(p.earnedToday)}</AppText>
         </View>
         <AppText variant="caption" color={left === 0 ? colors.status.successDark : colors.text.muted}>
-          {left === 0 ? 'Objectif atteint, bravo !' : `Encore ${left} course${left > 1 ? 's' : ''} pour atteindre votre objectif`}
+          {left === 0 ? 'Objectif atteint, bravo !' : `Encore ${left} course${left > 1 ? 's' : ''} : environ +${formatFCFA(leftGain)}`}
         </AppText>
       </AppPressable>
 
@@ -177,10 +190,12 @@ export function DriverHome(p: Props) {
         <AppPressable onPress={p.onOpenRuns} style={[styles.card, styles.runsCard]} accessibilityLabel="Voir les courses disponibles">
           <View style={styles.flex}>
             <AppText variant="title">
-              {p.runs.length === 0 ? 'Aucune course pour le moment' : `${p.runs.length} course${p.runs.length > 1 ? 's' : ''} disponible${p.runs.length > 1 ? 's' : ''}`}
+              {p.runs.length === 0
+                ? 'Pas de course pour l’instant'
+                : `${p.runs.length} course${p.runs.length > 1 ? 's' : ''} · jusqu’à ${formatFCFA(Number(best?.driverNetGain) || 0)}`}
             </AppText>
             <AppText variant="caption" color={colors.text.body}>
-              {p.runs.length === 0 ? 'Une alerte sonne dès qu’une course arrive.' : runsSub || 'Touchez pour les voir'}
+              {p.runs.length === 0 ? 'On vous prévient dès qu’une arrive.' : runsSub || 'Touchez pour les voir'}
             </AppText>
           </View>
           <ChevronRight size={20} color={colors.primary[700]} />
@@ -205,7 +220,7 @@ export function DriverHome(p: Props) {
       <AppPressable onPress={p.onUpdateLocation} disabled={p.locating} style={styles.locRow} accessibilityLabel="Mettre à jour ma position">
         <MapPin size={16} color={p.hasLocation ? colors.status.successDark : colors.primary[700]} />
         <AppText variant="caption" color={colors.text.body} style={styles.flex}>
-          {p.locating ? 'Recherche du signal GPS…' : p.hasLocation ? 'Position connue' : 'Position inconnue : les courses proches ne s’affichent pas en premier'}
+          {p.locating ? 'Recherche du GPS…' : p.hasLocation ? 'Position connue' : 'Position inconnue'}
         </AppText>
         <AppText variant="label" color={colors.primary[700]}>Mettre à jour</AppText>
       </AppPressable>

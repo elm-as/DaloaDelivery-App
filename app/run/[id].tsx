@@ -390,6 +390,27 @@ export default function DeliveryRunExecutionScreen() {
   const clientName = isExpress
     ? assignment.recipient_name || order.recipient_name || 'Destinataire'
     : order.buyer?.full_name || 'Client';
+  // « Avant de valider, vérifiez » : les articles de la boutique, puis l'état du colis.
+  const itemLabel = (title?: string | null, qty?: number | null) =>
+    title ? `${qty && qty > 1 ? `${qty} × ` : ''}${title}` : null;
+  const pickupItems: string[] = stopForCode
+    ? groupOrders
+        .filter((o) => o.seller_id === stopForCode.sellerId)
+        .map((o) => itemLabel(o.listing?.title, o.quantity))
+        .filter(Boolean) as string[]
+    : isExpress
+      ? [order.package_description || assignment.package_description].filter(Boolean)
+      : ((order.order_items as any[])?.length
+          ? (order.order_items as any[]).map((it) => itemLabel(it.listings?.title, it.quantity))
+          : [itemLabel(order.listings?.title, order.quantity)]
+        ).filter(Boolean) as string[];
+  const otpChecklist =
+    otpType === 'pickup'
+      ? [...pickupItems, 'Colis fermé, nom du client dessus']
+      : [
+          'Le client a vérifié son colis',
+          ...(isCashOnDelivery ? [`Argent reçu : ${formatFCFA(cashToCollect)}`] : []),
+        ];
   const canAct = !isCompleted && assignment.status !== 'cancelled' && assignment.status !== 'disputed';
 
   return (
@@ -543,6 +564,11 @@ export default function DeliveryRunExecutionScreen() {
         }}
         type={otpType}
         partyName={otpType === 'pickup' ? stopForCode?.shopName : undefined}
+        checklist={otpChecklist}
+        onScan={() => {
+          setIsOtpModalOpen(false);
+          setIsScannerOpen(true);
+        }}
         initialCode={scannedOtp}
         onSubmit={handleConfirmOtp}
         loading={isVerifyingOtp}

@@ -21,6 +21,10 @@ export interface OtpVerificationModalProps {
   loading?: boolean;
   /** Tournée : nom de la boutique dont on saisit le code de collecte. */
   partyName?: string;
+  /** « Avant de valider, vérifiez » : articles et état du colis. */
+  checklist?: string[];
+  /** Ouvre le scanner QR à la place de la saisie. */
+  onScan?: () => void;
 }
 
 export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
@@ -31,6 +35,8 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   onSubmit,
   loading = false,
   partyName,
+  checklist,
+  onScan,
 }) => {
   const [otpCode, setOtpCode] = useState(initialCode);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -56,8 +62,8 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
 
   const isPickup = type === 'pickup';
   const modalTitle = partyName
-    ? `Code de collecte · ${partyName}`
-    : isPickup ? 'Code Vendeur (6 chiffres)' : 'Code Client (6 chiffres)';
+    ? `Code de ${partyName}`
+    : isPickup ? 'Code du vendeur' : 'Code du client';
   const personRole = partyName || (isPickup ? 'le vendeur' : 'le client');
 
   const handleTakePhoto = async () => {
@@ -110,6 +116,11 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   return (
     <BottomSheet visible={visible} onClose={onClose} title={modalTitle}>
       <View style={styles.content}>
+        <Text style={styles.lead}>
+          {isPickup
+            ? 'Demandez le code affiché sur le téléphone du vendeur.'
+            : 'Demandez au client son code de remise.'}
+        </Text>
         <OtpInput
           length={6}
           value={otpCode}
@@ -118,12 +129,19 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           autoFocus={visible && initialCode.length < 6}
         />
 
+        {onScan && (
+          <TouchableOpacity onPress={onScan} style={styles.scanLink} activeOpacity={0.8}>
+            <Text style={styles.scanLinkText}>Scanner le QR à la place</Text>
+          </TouchableOpacity>
+        )}
+
+        <Text style={styles.photoLabel}>{isPickup ? 'Photo du colis (obligatoire)' : 'Photo de la remise (obligatoire)'}</Text>
         {photoUri ? (
           <View style={styles.photoRowDone}>
             <Image source={{ uri: photoUri }} style={styles.photoThumb} />
             <View style={{ flex: 1 }}>
               <View style={styles.photoStatusRow}>
-                <CheckCircle2 size={15} color="#059669" />
+                <CheckCircle2 size={15} color={colors.status.successDark} />
                 <Text style={styles.photoDoneText}>Photo du colis prête</Text>
               </View>
               <Text style={styles.photoDoneSub}>Prête pour validation</Text>
@@ -151,11 +169,23 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           </TouchableOpacity>
         )}
 
+        {checklist && checklist.length > 0 && (
+          <View style={styles.checkBox}>
+            <Text style={styles.checkTitle}>Avant de valider, vérifiez</Text>
+            {checklist.map((c) => (
+              <View key={c} style={styles.checkRow}>
+                <CheckCircle2 size={15} color={colors.status.successDark} />
+                <Text style={styles.checkText}>{c}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
         {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
 
         <Button
-          title={isPickup ? 'Valider le ramassage' : 'Valider la livraison'}
-          variant={isPickup ? 'primary' : 'secondary'}
+          title={isPickup ? 'Valider la récupération' : 'Livraison terminée'}
+          variant="primary"
           size="lg"
           loading={loading}
           disabled={otpCode.length !== 6 || !photoUri || loading}
@@ -163,6 +193,9 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           fullWidth
           style={styles.submitBtn}
         />
+        <Text style={styles.gpsNote}>
+          Votre position est vérifiée : restez à moins de 100 m {isPickup ? 'de la boutique' : 'du client'}.
+        </Text>
       </View>
     </BottomSheet>
   );
@@ -190,7 +223,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: radii.lg,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -241,7 +274,7 @@ const styles = StyleSheet.create({
   retakeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
     borderColor: '#D1FAE5',
     paddingHorizontal: 10,
@@ -264,4 +297,13 @@ const styles = StyleSheet.create({
   submitBtn: {
     marginTop: spacing[1],
   },
+  lead: { fontSize: 14, fontFamily: typography.families.normal, color: colors.text.body },
+  scanLink: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  scanLinkText: { fontSize: 14, fontFamily: typography.families.semibold, color: colors.primary[700] },
+  photoLabel: { fontSize: 13, fontFamily: typography.families.semibold, color: colors.text.body, marginTop: spacing[1] },
+  checkBox: { gap: 6, padding: spacing[3], borderRadius: radii.lg, backgroundColor: colors.bg.subtle },
+  checkTitle: { fontSize: 13, fontFamily: typography.families.bold, color: colors.text.DEFAULT },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  checkText: { flex: 1, fontSize: 13, fontFamily: typography.families.normal, color: colors.text.body },
+  gpsNote: { fontSize: 12, fontFamily: typography.families.normal, color: colors.text.muted, textAlign: 'center' },
 });

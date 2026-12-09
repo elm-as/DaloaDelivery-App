@@ -13,13 +13,10 @@ import { useRouter, Redirect } from 'expo-router';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
 import { supabase } from '@daloa/api';
 import { colors, radii, typography } from '@daloa/ui';
-import { Inbox, Package, RefreshCw, Moon } from 'lucide-react-native';
-import { Haptics } from '@daloa/utils';
-import { isCurfewActive } from '../../src/utils/security';
-import { HistoryCountersHeader } from '../../src/components/history/HistoryCountersHeader';
+import { ChevronLeft, Package } from 'lucide-react-native';
+import { formatFCFA } from '@daloa/utils';
+import { PRICING_CONFIG } from '@daloa/config';
 import { HistoryRunCard } from '../../src/components/history/HistoryRunCard';
-
-type TabFilter = 'accepted' | 'delivered';
 
 export default function HistoryScreen() {
   const router = useRouter();
@@ -28,7 +25,6 @@ export default function HistoryScreen() {
   const [historyRuns, setHistoryRuns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabFilter>('accepted');
 
   const fetchHistory = async () => {
     if (!driverProfile?.id) return;
@@ -83,21 +79,65 @@ export default function HistoryScreen() {
     return <Redirect href="/(tabs)" />;
   }
 
-  const filteredRuns = activeTab === 'accepted' ? activeRuns : historyRuns;
-  const isInProgressTab = activeTab === 'accepted';
+  const RATE = PRICING_CONFIG.delivery.driverCommissionRate;
+  const net = (r: any) => {
+    const p = Number(r.delivery_price) || 0;
+    return p - Math.round(p * RATE);
+  };
+  const doneAt = (r: any) => String(r.delivered_at || r.updated_at || r.created_at);
+  const isDone = (r: any) => r.status === 'delivered' || r.status === 'auto_released';
+  const delivered = historyRuns.filter(isDone);
+  const successRate = historyRuns.length > 0 ? Math.round((delivered.length / historyRuns.length) * 100) : null;
 
-  const tabs: { key: TabFilter; label: string; icon: any; count: number }[] = [
-    { key: 'accepted', label: 'En cours', icon: Inbox, count: activeRuns.length },
-    { key: 'delivered', label: 'Livrées', icon: Package, count: historyRuns.length },
-  ];
+  const shortPlace = (s?: string | null) => String(s || '').split(' (')[0].trim();
+  const district = (s?: string | null) => String(s || '').match(/\(([^)]+)\)\s*$/)?.[1]?.trim() || shortPlace(s);
+  const label = (r: any) => {
+    const stops = r.is_grouped ? Number(r.group_total_stops) || 1 : 1;
+    const from = stops > 1 ? `${stops} boutiques` : r.is_express ? 'Express' : shortPlace(r.pickup_location) || 'Course';
+    return `${from} vers ${district(r.dropoff_location) || 'le client'}`;
+  };
+  const sub = (r: any) => {
+    if (r.status === 'disputed') return 'Litige en cours';
+    if (r.status === 'cancelled') return 'Annulée';
+    return `Livré${r.is_grouped ? ' · groupée' : ''}`;
+  };
+
+  const dayKey = (iso: string) => new Date(iso).toDateString();
+  const dayLabel = (iso: string) => {
+    const d = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return 'AUJOURD’HUI';
+    if (d.toDateString() === yesterday.toDateString()) return 'HIER';
+    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }).toUpperCase();
+  };
+  const days: { key: string; label: string; total: number; runs: any[] }[] = [];
+  [...historyRuns]
+    .sort((a, b) => doneAt(b).localeCompare(doneAt(a)))
+    .forEach((r) => {
+      const k = dayKey(doneAt(r));
+      let g = days.find((x) => x.key === k);
+      if (!g) {
+        g = { key: k, label: dayLabel(doneAt(r)), total: 0, runs: [] };
+        days.push(g);
+      }
+      g.runs.push(r);
+      if (isDone(r)) g.total += net(r);
+    });
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <HistoryCountersHeader
-        activeCount={activeRuns.length}
-        historyCount={historyRuns.length}
-        onRefresh={handleRefresh}
-      />
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile' as any))}
+          style={styles.backBtn}
+          accessibilityLabel="Retour"
+        >
+          <ChevronLeft size={22} color={colors.text.DEFAULT} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Historique</Text>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -111,78 +151,66 @@ export default function HistoryScreen() {
           />
         }
       >
-        <View style={styles.segmented}>
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isCurrent = activeTab === tab.key;
-            return (
-              <TouchableOpacity
-                key={tab.key}
-                activeOpacity={0.85}
-                onPress={() => {
-                  Haptics.selection();
-                  setActiveTab(tab.key);
-                }}
-                style={[styles.segmentedItem, isCurrent && styles.segmentedItemActive]}
-                accessibilityRole="button"
-                accessibilityLabel={`${tab.label} (${tab.count})`}
-              >
-                <Icon size={15} color={isCurrent ? colors.primary[700] : colors.text.muted} />
-                <Text style={[styles.segmentedText, isCurrent && styles.segmentedTextActive]}>
-                  {tab.label}
-                </Text>
-                {tab.count > 0 && (
-                  <View style={[styles.segmentedCount, isCurrent && styles.segmentedCountActive]}>
-                    <Text style={[styles.segmentedCountText, isCurrent && styles.segmentedCountTextActive]}>
-                      {tab.count}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            );
-          })}
+        <View style={styles.statsRow}>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{delivered.length}</Text>
+            <Text style={styles.statLabel}>courses</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{successRate != null ? `${successRate} %` : '0 %'}</Text>
+            <Text style={styles.statLabel}>réussies</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>
+              {driverProfile?.total_reviews ? Number(driverProfile.rating).toFixed(1).replace('.', ',') : 'Nouveau'}
+            </Text>
+            <Text style={styles.statLabel}>note</Text>
+          </View>
         </View>
 
-        {isCurfewActive() && !isInProgressTab ? (
-          <View style={styles.curfewCard}>
-            <Moon size={22} color={colors.status.warning} />
-            <View style={styles.flex1}>
-              <Text style={styles.curfewTitle}>Couvre-feu de sécurité (22h30 à 05h30)</Text>
-              <Text style={styles.curfewSub}>
-                Les nouvelles livraisons sont suspendues durant la nuit pour votre sécurité. Vous pouvez toujours clôturer vos courses en cours.
-              </Text>
-            </View>
-          </View>
-        ) : filteredRuns.length === 0 ? (
+        {activeRuns.length > 0 && (
+          <>
+            <Text style={styles.dayLabel}>EN COURS</Text>
+            {activeRuns.map((run) => (
+              <HistoryRunCard key={run.id} run={run} isInProgressTab onPress={() => router.push(`/run/${run.id}` as any)} />
+            ))}
+          </>
+        )}
+
+        {days.length === 0 && activeRuns.length === 0 ? (
           <View style={styles.emptyCard}>
-            <View style={styles.emptyIcon}>
-              {isInProgressTab ? (
-                <Inbox size={30} color={colors.grey[300]} />
-              ) : (
-                <Package size={30} color={colors.grey[300]} />
-              )}
-            </View>
-            <Text style={styles.emptyTitle}>
-              {isInProgressTab ? 'Aucune livraison en cours' : 'Aucune course terminée'}
-            </Text>
-            <Text style={styles.emptySub}>
-              {isInProgressTab
-                ? 'Les livraisons que vous acceptez dans le flux des courses apparaîtront ici pour la validation OTP.'
-                : "L'historique complet de vos livraisons effectuées apparaîtra ici."}
-            </Text>
-            <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.8} onPress={handleRefresh}>
-              <RefreshCw size={13} color={colors.text.body} />
-              <Text style={styles.emptyBtnText}>Actualiser</Text>
+            <Package size={30} color={colors.grey[300]} />
+            <Text style={styles.emptyTitle}>Aucune course pour l’instant</Text>
+            <Text style={styles.emptySub}>Vos courses terminées apparaîtront ici, jour par jour.</Text>
+            <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.8} onPress={() => router.push('/(tabs)/available' as any)}>
+              <Text style={styles.emptyBtnText}>Voir les courses disponibles</Text>
             </TouchableOpacity>
           </View>
         ) : (
-          filteredRuns.map((run) => (
-            <HistoryRunCard
-              key={run.id}
-              run={run}
-              isInProgressTab={isInProgressTab}
-              onPress={() => router.push(`/run/${run.id}` as any)}
-            />
+          days.map((d) => (
+            <View key={d.key}>
+              <View style={styles.dayHead}>
+                <Text style={styles.dayLabel}>{d.label}</Text>
+                <Text style={styles.dayTotal}>{formatFCFA(d.total)}</Text>
+              </View>
+              <View style={styles.dayCard}>
+                {d.runs.map((r, idx) => (
+                  <TouchableOpacity
+                    key={r.id}
+                    onPress={() => router.push(`/run/${r.id}` as any)}
+                    style={[styles.row, idx > 0 && styles.rowBorder]}
+                    activeOpacity={0.8}
+                  >
+                    <View style={[styles.dot, { backgroundColor: isDone(r) ? colors.status.successDark : colors.status.warningDark }]} />
+                    <View style={styles.flex1}>
+                      <Text style={styles.rowLabel} numberOfLines={1}>{label(r)}</Text>
+                      <Text style={styles.rowSub}>{sub(r)}</Text>
+                    </View>
+                    {isDone(r) && <Text style={styles.rowGain}>+{formatFCFA(net(r))}</Text>}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
           ))
         )}
       </ScrollView>
@@ -191,141 +219,30 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.surface,
-  },
-  loadingCenter: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg.surface,
-  },
-  scrollContent: {
-    padding: 14,
-    backgroundColor: colors.bg.DEFAULT,
-    minHeight: '100%',
-  },
-  flex1: {
-    flex: 1,
-  },
-  segmented: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg.subtle,
-    borderRadius: radii.xl,
-    padding: 4,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  segmentedItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 9,
-    borderRadius: radii.lg,
-  },
-  segmentedItemActive: {
-    backgroundColor: colors.bg.surface,
-    elevation: 1,
-  },
-  segmentedText: {
-    fontSize: 12,
-    fontFamily: typography.families.extrabold,
-    color: colors.text.muted,
-  },
-  segmentedTextActive: {
-    color: colors.primary[700],
-  },
-  segmentedCount: {
-    backgroundColor: colors.grey[300],
-    borderRadius: radii.full,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-  },
-  segmentedCountActive: {
-    backgroundColor: colors.primary.DEFAULT,
-  },
-  segmentedCountText: {
-    fontSize: 10,
-    fontFamily: typography.families.black,
-    color: colors.grey[700],
-    fontVariant: ['tabular-nums'],
-  },
-  segmentedCountTextActive: {
-    color: colors.text.inverse,
-  },
-  curfewCard: {
-    flexDirection: 'row',
-    gap: 12,
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii['2xl'],
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.status.warningBorder,
-  },
-  curfewTitle: {
-    fontSize: 14,
-    fontFamily: typography.families.black,
-    color: colors.text.DEFAULT,
-    marginBottom: 4,
-  },
-  curfewSub: {
-    fontSize: 12,
-    fontFamily: typography.families.normal,
-    color: colors.text.muted,
-    lineHeight: 17,
-  },
-  emptyCard: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii['2xl'],
-    paddingVertical: 36,
-    paddingHorizontal: 20,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.border.subtle,
-    alignItems: 'center',
-  },
-  emptyIcon: {
-    width: 62,
-    height: 62,
-    borderRadius: radii.xl,
-    backgroundColor: colors.bg.subtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  emptyTitle: {
-    fontSize: 15,
-    fontFamily: typography.families.black,
-    color: colors.text.DEFAULT,
-    marginBottom: 4,
-    textAlign: 'center',
-  },
-  emptySub: {
-    fontSize: 12,
-    fontFamily: typography.families.normal,
-    color: colors.text.muted,
-    textAlign: 'center',
-    lineHeight: 17,
-  },
-  emptyBtn: {
-    marginTop: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    backgroundColor: colors.bg.subtle,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  emptyBtnText: {
-    fontSize: 12,
-    fontFamily: typography.families.bold,
-    color: colors.text.body,
-  },
+  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  loadingCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.DEFAULT },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  backBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 24, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT },
+  scrollContent: { padding: 16, paddingTop: 4, gap: 12, paddingBottom: 40 },
+  flex1: { flex: 1, minWidth: 0 },
+  statsRow: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, backgroundColor: colors.bg.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border.DEFAULT, paddingVertical: 14, alignItems: 'center' },
+  statValue: { fontSize: 22, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT, fontVariant: ['tabular-nums'] },
+  statLabel: { fontSize: 12, fontFamily: typography.families.normal, color: colors.text.muted },
+  dayHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, marginBottom: 6 },
+  dayLabel: { fontSize: 12, fontFamily: typography.families.bold, color: colors.text.muted, letterSpacing: 0.4 },
+  dayTotal: { fontSize: 13, fontFamily: typography.families.bold, color: colors.text.DEFAULT, fontVariant: ['tabular-nums'] },
+  dayCard: { backgroundColor: colors.bg.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border.DEFAULT, paddingHorizontal: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 10 },
+  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border.subtle },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  rowLabel: { fontSize: 15, fontFamily: typography.families.semibold, color: colors.text.DEFAULT },
+  rowSub: { fontSize: 12.5, fontFamily: typography.families.normal, color: colors.text.muted },
+  rowGain: { fontSize: 15, fontFamily: typography.families.bold, color: colors.status.successDark, fontVariant: ['tabular-nums'] },
+  emptyCard: { alignItems: 'center', gap: 6, padding: 28, backgroundColor: colors.bg.surface, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border.DEFAULT },
+  emptyTitle: { fontSize: 16, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT, marginTop: 6 },
+  emptySub: { fontSize: 13, fontFamily: typography.families.normal, color: colors.text.muted, textAlign: 'center' },
+  emptyBtn: { marginTop: 10, minHeight: 44, paddingHorizontal: 16, borderRadius: radii.full, borderWidth: 1, borderColor: colors.border.DEFAULT, justifyContent: 'center' },
+  emptyBtnText: { fontSize: 14, fontFamily: typography.families.semibold, color: colors.text.DEFAULT },
 });
