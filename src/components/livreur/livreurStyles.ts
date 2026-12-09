@@ -228,9 +228,9 @@ export const styles = StyleSheet.create({
   curfewCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.primary[50],
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: colors.primary[100],
     borderRadius: radii.xl,
     padding: spacing[4],
     marginHorizontal: spacing[4],
@@ -240,11 +240,11 @@ export const styles = StyleSheet.create({
   curfewTitle: {
     fontSize: 13.5,
     fontFamily: typography.families.extrabold,
-    color: '#FBBF24',
+    color: colors.primary[700],
   },
   curfewSub: {
     fontSize: 11.5,
-    color: '#94A3B8',
+    color: colors.text.muted,
     marginTop: 2,
     lineHeight: 16,
   },

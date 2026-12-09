@@ -214,7 +214,7 @@ export default function LivreurTabScreen() {
 
           {curfew ? (
             <View style={styles.curfewCard}>
-              <Moon size={22} color={colors.status.warning} />
+              <Moon size={22} color={colors.primary[700]} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.curfewTitle}>Couvre-feu de sécurité (22h30 à 05h30)</Text>
                 <Text style={styles.curfewSub}>
