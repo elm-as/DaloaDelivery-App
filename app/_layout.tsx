@@ -21,6 +21,14 @@ import {
 
 import { useDeliveryPushNotifications } from '../src/hooks/useDeliveryPushNotifications';
 import { AppGate } from '../src/components/system/AppGate';
+import type { ErrorBoundaryProps } from 'expo-router';
+import { CrashScreen } from '../src/components/system/CrashScreen';
+
+/** Si un écran plante, Expo Router affiche ceci au lieu d'un écran blanc. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  console.error('[ErrorBoundary]', error);
+  return <CrashScreen onRetry={retry} />;
+}
 
 function onAppStateChange(status: any) {
   if (Platform.OS !== 'web') {
