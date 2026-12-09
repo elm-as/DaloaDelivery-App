@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Wallet, CreditCard, Users, Store, ChevronRight, Volume2 } from 'lucide-react-native';
+import { Package, CreditCard, Users, Store, ChevronRight, Volume2 } from 'lucide-react-native';
 import { colors, AppText, AppPressable } from '@daloa/ui';
 import { profileStyles as styles } from './profileStyles';
 
@@ -11,24 +11,24 @@ export function ProfileOperationsSection() {
   return (
     <>
       <AppText variant="label" color={colors.text.muted} style={styles.sectionHeader}>
-        OPÉRATIONS & RÈGLEMENTS
+        MES COURSES ET VERSEMENTS
       </AppText>
       <View style={styles.cardGroup}>
         <AppPressable
           haptic="light"
-          onPress={() => router.push('/(tabs)/earnings' as any)}
+          onPress={() => router.push('/(tabs)/history' as any)}
           style={styles.menuRow}
-          accessibilityLabel="Mes gains et retraits"
+          accessibilityLabel="Mes livraisons"
         >
-          <View style={[styles.menuIconWrap, { backgroundColor: colors.status.successLight }]}>
-            <Wallet size={18} color={colors.status.successDark} />
+          <View style={[styles.menuIconWrap, { backgroundColor: colors.primary[50] }]}>
+            <Package size={18} color={colors.primary[700]} />
           </View>
           <View style={styles.flex1}>
             <AppText variant="bodyStrong" color={colors.text.DEFAULT}>
-              Mes gains
+              Mes livraisons
             </AppText>
             <AppText variant="caption" color={colors.text.muted}>
-              Solde disponible, retraits et historique des versements
+              Courses en cours et courses terminées
             </AppText>
           </View>
           <ChevronRight size={18} color={colors.text.subtle} />
