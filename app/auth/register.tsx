@@ -16,6 +16,7 @@ import { PersonalInfoStep } from '../../src/components/registration/PersonalInfo
 import { ServiceInfoStep } from '../../src/components/registration/ServiceInfoStep';
 import { ZonesSelectionModal } from '../../src/components/registration/ZonesSelectionModal';
 import { AlreadyDriverView } from '../../src/components/registration/AlreadyDriverView';
+import { RegistrationIntro } from '../../src/components/registration/RegistrationIntro';
 import { RegistrationNavButtons } from '../../src/components/registration/RegistrationNavButtons';
 import { registrationStyles as styles } from '../../src/components/registration/registrationStyles';
 
@@ -24,6 +25,8 @@ export default function DriverRegisterScreen() {
   const { user, refreshDriverProfile } = useDriverAuth();
 
   const [step, setStep] = useState(1);
+  // Écran « Devenir livreur » avant la première étape (sauté si déjà connecté).
+  const [showIntro, setShowIntro] = useState(true);
   const [isCheckingProfile, setIsCheckingProfile] = useState(true);
   const [hasExistingProfile, setHasExistingProfile] = useState(false);
 
@@ -319,12 +322,24 @@ export default function DriverRegisterScreen() {
     return <AlreadyDriverView onGoToDashboard={() => router.replace('/(tabs)')} />;
   }
 
+  if (showIntro && step === 1) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <RegistrationIntro
+          onStart={() => setShowIntro(false)}
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/livreur' as any))}
+          onLogin={() => router.replace('/auth/login' as any)}
+        />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <RegistrationStepHeader
         step={step}
         totalSteps={3}
-        onBack={() => (step > 1 ? setStep(step - 1) : router.back())}
+        onBack={() => (step > 1 ? setStep(step - 1) : setShowIntro(true))}
       />
 
       <ScrollView

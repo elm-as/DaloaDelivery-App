@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     marginBottom: 16,
+    marginHorizontal: 16,
   },
   statCard: {
     flex: 1,

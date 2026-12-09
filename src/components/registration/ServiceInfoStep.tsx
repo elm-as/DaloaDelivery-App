@@ -40,7 +40,7 @@ export const ServiceInfoStep: React.FC<Props> = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.stepTitle}>Informations de service</Text>
+      <Text style={styles.stepTitle}>Votre engin et vos zones</Text>
       <Text style={styles.stepSubtitle}>
         Précisez votre moyen de transport et les quartiers où vous êtes disponible.
       </Text>
@@ -69,9 +69,9 @@ export const ServiceInfoStep: React.FC<Props> = ({
         </View>
       </View>
 
-      {/* Zones de couverture */}
+      {/* Quartiers où vous livrez */}
       <View style={styles.section}>
-        <Text style={styles.label}>Zones de couverture *</Text>
+        <Text style={styles.label}>Quartiers où vous livrez *</Text>
         <TouchableOpacity
           onPress={onOpenZonesModal}
           activeOpacity={0.8}
@@ -109,10 +109,10 @@ export const ServiceInfoStep: React.FC<Props> = ({
         )}
       </View>
 
-      {/* Détails véhicule & Tarifs */}
+      {/* Détails de l’engin */}
       <View style={styles.section}>
         <Text style={styles.label}>
-          Détails véhicule & Tarifs <Text style={styles.optionalText}>(optionnel)</Text>
+          Détails de l’engin <Text style={styles.optionalText}>(optionnel)</Text>
         </Text>
         <TextInput
           value={vehicleDetails}

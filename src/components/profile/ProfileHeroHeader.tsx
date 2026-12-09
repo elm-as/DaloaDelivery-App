@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Image as ExpoImage } from 'expo-image';
 import { User, Camera, Phone, Bike, Car, Truck } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { colors, AppText, RatingStars, ProBadge, radii, spacing, typography, showAlert } from '@daloa/ui';
+import { colors, AppText, RatingStars, radii, spacing, typography, showAlert } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 import { deliveryPersonService, supabase } from '@daloa/api';
 import { useDriverAuth } from '../../context/DriverAuthContext';
@@ -78,12 +77,7 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
   };
 
   return (
-    <LinearGradient
-      colors={[colors.primary[400], colors.primary.DEFAULT, colors.primary[700]]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.heroHeader, { paddingTop: topInset + spacing[3] }]}
-    >
+    <View style={[styles.heroHeader, { paddingTop: topInset + spacing[3] }]}>
       <View style={styles.profileRow}>
         <TouchableOpacity
           onPress={handlePickPhoto}
@@ -100,7 +94,7 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
             />
           ) : (
             <View style={styles.fallbackAvatar}>
-              <User size={28} color={colors.text.inverse} />
+              <User size={28} color={colors.primary[700]} />
             </View>
           )}
 
@@ -117,39 +111,26 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
 
         <View style={styles.profileDetails}>
           <View style={styles.nameBadgeRow}>
-            <AppText variant="h2" color={colors.text.inverse} numberOfLines={1} style={styles.driverName}>
+            <AppText variant="h2" color={colors.text.DEFAULT} numberOfLines={1} style={styles.driverName}>
               {driverProfile?.name || 'Livreur Daloa'}
             </AppText>
-            {isVerified ? (
-              <ProBadge variant="deliverer" size="sm" />
-            ) : (
-              <View
-                style={[
-                  styles.verifiedPill,
-                  { backgroundColor: colors.status.warningLight },
-                ]}
-              >
-                <AppText
-                  variant="caption"
-                  color={colors.categories.home.text}
-                  style={styles.verifiedText}
-                >
-                  EN ATTENTE
-                </AppText>
-              </View>
-            )}
+          </View>
+          <View style={[styles.verifiedPill, { backgroundColor: isVerified ? colors.status.successLight : colors.status.warningLight }]}>
+            <AppText variant="caption" color={isVerified ? colors.status.successDark : colors.status.warningDark} style={styles.verifiedText}>
+              {isVerified ? 'Compte vérifié' : 'Vérification en attente'}
+            </AppText>
           </View>
 
           <View style={styles.heroMetaRow}>
-            <Phone size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2} />
-            <AppText variant="caption" color="rgba(255, 255, 255, 0.85)">
+            <Phone size={11} color={colors.text.muted} strokeWidth={2} />
+            <AppText variant="caption" color={colors.text.muted}>
               {driverProfile?.phone || user?.email || 'Non renseigné'}
             </AppText>
           </View>
 
           <View style={styles.heroMetaRow}>
-            <VehicleIcon size={11} color="rgba(255, 255, 255, 0.85)" strokeWidth={2} />
-            <AppText variant="caption" color="rgba(255, 255, 255, 0.85)">
+            <VehicleIcon size={11} color={colors.text.muted} strokeWidth={2} />
+            <AppText variant="caption" color={colors.text.muted}>
               {driverProfile?.vehicle_type?.toUpperCase() || 'MOTO'} · Daloa
             </AppText>
           </View>
@@ -163,16 +144,15 @@ export const ProfileHeroHeader: React.FC<Props> = ({ driverProfile, user, topIns
           </View>
         </View>
       </View>
-    </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   heroHeader: {
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[10],
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[4],
+    backgroundColor: colors.grey[50],
   },
   profileRow: {
     flexDirection: 'row',
@@ -185,7 +165,7 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 34,
     borderWidth: 2.5,
-    borderColor: 'rgba(255, 255, 255, 0.7)',
+    borderColor: colors.primary[100],
   },
   avatarImg: {
     width: '100%',
@@ -196,7 +176,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 31,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: colors.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -239,14 +219,15 @@ const styles = StyleSheet.create({
     fontFamily: typography.families.extrabold,
   },
   verifiedPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 1,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
     borderRadius: radii.full,
+    marginTop: 2,
   },
   verifiedText: {
-    fontFamily: typography.families.extrabold,
-    fontSize: 9,
-    letterSpacing: 0.5,
+    fontFamily: typography.families.semibold,
+    fontSize: 12,
   },
   heroMetaRow: {
     flexDirection: 'row',

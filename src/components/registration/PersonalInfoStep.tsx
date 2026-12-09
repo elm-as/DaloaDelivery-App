@@ -37,7 +37,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.stepTitle}>Informations personnelles & Gains</Text>
+      <Text style={styles.stepTitle}>Vos infos et votre Mobile Money</Text>
       <Text style={styles.stepSubtitle}>
         Vos coordonnées et votre compte Mobile Money pour recevoir vos paiements de courses.
       </Text>
@@ -69,7 +69,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
       </View>
 
       <Input
-        label="Nom & Prénoms *"
+        label="Nom et prénoms *"
         placeholder="Ex: Koffi Emmanuel"
         value={fullName}
         onChangeText={setFullName}
@@ -89,7 +89,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
       <View style={styles.payoutSection}>
         <View style={styles.payoutHeader}>
           <Wallet size={16} color={colors.primary.DEFAULT} />
-          <Text style={styles.payoutTitle}>Moyen de retrait des gains *</Text>
+          <Text style={styles.payoutTitle}>Où recevoir vos gains *</Text>
         </View>
 
         <View style={styles.networksRow}>
@@ -120,7 +120,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
         </View>
 
         <Input
-          label="Numéro Mobile Money pour vos retraits *"
+          label="Numéro Mobile Money *"
           placeholder="Ex: 07 01 02 03 04 (Wave, MTN...)"
           value={payoutNumber}
           onChangeText={setPayoutNumber}
