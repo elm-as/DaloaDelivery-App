@@ -5,7 +5,8 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppState, Platform } from 'react-native';
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
 import { supabase } from '@daloa/api';
 import { DriverAuthProvider } from '../src/context/DriverAuthContext';
 import { colors, ThemeProvider, AlertHost } from '@daloa/ui';
@@ -23,6 +24,7 @@ import { useDeliveryPushNotifications } from '../src/hooks/useDeliveryPushNotifi
 import { AppGate } from '../src/components/system/AppGate';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { CrashScreen } from '../src/components/system/CrashScreen';
+import { StatusPill } from '../src/components/system/StatusPill';
 
 /** Si un écran plante, Expo Router affiche ceci au lieu d'un écran blanc. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -52,6 +54,15 @@ function DeliveryPushRegistrar() {
 }
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+// React Query suit le vrai réseau : requêtes en pause hors ligne, relancées au retour de la connexion.
+if (Platform.OS !== 'web') {
+  onlineManager.setEventListener((setOnline) =>
+    NetInfo.addEventListener((state) => {
+      setOnline(state.isConnected !== false && state.isInternetReachable !== false);
+    }),
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -127,6 +138,8 @@ export default function DeliveryRootLayout() {
                 <Stack.Screen name="+not-found" options={{ headerShown: false }} />
               </Stack>
             </AppGate>
+            {/* Pastille réseau / nouvelle version, au-dessus de tous les écrans */}
+            <StatusPill />
           </DriverAuthProvider>
         </QueryClientProvider>
       </ThemeProvider>
