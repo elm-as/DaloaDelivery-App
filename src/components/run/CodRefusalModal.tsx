@@ -31,28 +31,27 @@ export const CodRefusalModal: React.FC<Props> = ({
       case 'buyer_unreachable':
         return <PhoneOff size={16} color={colors.status.errorDark} />;
       case 'buyer_refused_no_money':
-        return <Banknote size={16} color="#B45309" />;
+        return <Banknote size={16} color={colors.status.warningDark} />;
       case 'buyer_refused_changed_mind':
         return <XCircle size={16} color={colors.status.errorDark} />;
       case 'buyer_fake_location':
-        return <MapPinOff size={16} color="#B45309" />;
+        return <MapPinOff size={16} color={colors.status.warningDark} />;
       default:
         return <AlertTriangle size={16} color={colors.text.muted} />;
     }
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Signaler un refus / Client injoignable">
+    <BottomSheet visible={visible} onClose={onClose} title="Refus ou client injoignable">
       <View style={styles.container}>
         <View style={styles.warningBanner}>
-          <AlertTriangle size={16} color="#B45309" />
+          <AlertTriangle size={16} color={colors.status.warningDark} />
           <Text style={styles.instructions}>
-            Cette déclaration clôture votre course sans pénalité pour vous et met à jour le dossier
-            Anti-Lapin de l'acheteur.
+            La commande entière est refusée. Les articles retournent chez les vendeurs. Pas de pénalité pour vous.
           </Text>
         </View>
 
-        <Text style={styles.sectionLabel}>Motif du non-aboutissement :</Text>
+        <Text style={styles.sectionLabel}>Qu’est-ce qui se passe ?</Text>
 
         <View style={styles.reasonsList}>
           {COD_REFUSAL_REASONS.map((r) => {
@@ -82,7 +81,7 @@ export const CodRefusalModal: React.FC<Props> = ({
           style={styles.input}
           multiline
           numberOfLines={2}
-          placeholder="Détails supplémentaires (ex : '3 appels restés sans réponse à 14h20')..."
+          placeholder="Note (facultatif) : ce que le client a dit…"
           placeholderTextColor={colors.text.subtle}
           value={notes}
           onChangeText={setNotes}
@@ -90,14 +89,15 @@ export const CodRefusalModal: React.FC<Props> = ({
 
         <View style={{ marginTop: spacing[3] }}>
           <Button
-            title="Confirmer l'incident & Libérer la course"
-            variant="danger"
+            title="Confirmer et libérer la course"
+            variant="primary"
             size="lg"
             onPress={handleFormSubmit}
             loading={loading}
             disabled={loading}
             fullWidth
           />
+          <Text style={styles.footnote}>Le refus compte dans la fiabilité du client. Les vendeurs sont prévenus.</Text>
         </View>
       </View>
     </BottomSheet>
@@ -105,6 +105,7 @@ export const CodRefusalModal: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
+  footnote: { fontSize: 12, color: colors.text.muted, textAlign: 'center', marginTop: spacing[2], fontFamily: typography.families.normal },
   container: {
     padding: spacing[4],
     gap: spacing[2],
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.status.warningLight,
     padding: spacing[3],
     borderRadius: radii.lg,
     marginBottom: spacing[1],
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
   instructions: {
     flex: 1,
     fontSize: 12.5,
-    color: '#92400E',
+    color: colors.status.warningDark,
     lineHeight: 17,
     fontFamily: typography.families.medium,
   },
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border.DEFAULT,
   },
   reasonCardSelected: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.status.errorLight,
     borderColor: colors.status.errorDark,
   },
   reasonHeader: {

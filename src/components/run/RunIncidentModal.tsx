@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
-import { colors, radii, spacing, Button, BottomSheet, typography } from '@daloa/ui';
+import { Linking, StyleSheet, TextInput, View } from 'react-native';
+import { Bike, Box, MapPinOff, MessageCircle, PhoneOff, Store } from 'lucide-react-native';
+import { AppPressable, AppText, BottomSheet, Button, colors, radii, spacing, typography } from '@daloa/ui';
+import { getSupportWhatsAppUrl } from '@daloa/config';
 
-const QUICK_REASONS = [
-  'Client absent / injoignable',
-  'Vendeur indisponible',
-  'Adresse introuvable',
-  'Colis endommagé',
-  'Panne mécanique / Imprévu',
+const CASES = [
+  { label: 'Client absent ou injoignable', Icon: PhoneOff },
+  { label: 'Vendeur indisponible', Icon: Store },
+  { label: 'Adresse introuvable', Icon: MapPinOff },
+  { label: 'Colis endommagé', Icon: Box },
+  { label: 'Panne ou imprévu', Icon: Bike },
 ];
 
 interface Props {
@@ -17,114 +19,112 @@ interface Props {
   loading: boolean;
 }
 
-export const RunIncidentModal: React.FC<Props> = ({
-  visible,
-  onClose,
-  onSubmit,
-  loading,
-}) => {
-  const [reason, setReason] = useState('');
+/** « Signaler un problème » (maquette) : un cas, des détails, et le support WhatsApp en urgence. */
+export const RunIncidentModal: React.FC<Props> = ({ visible, onClose, onSubmit, loading }) => {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [details, setDetails] = useState('');
 
-  const handleSelectQuickReason = (tag: string) => {
-    if (reason.trim()) {
-      setReason(`${reason.trim()} - ${tag}`);
-    } else {
-      setReason(tag);
-    }
-  };
+  const reason = [picked, details.trim()].filter(Boolean).join(' : ');
 
-  const handleFormSubmit = async () => {
-    if (!reason.trim()) return;
-    await onSubmit(reason.trim());
-    setReason('');
+  const handleSubmit = async () => {
+    if (!reason) return;
+    await onSubmit(reason);
+    setPicked(null);
+    setDetails('');
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Signaler un incident de livraison">
+    <BottomSheet visible={visible} onClose={onClose} title="Signaler un problème">
       <View style={styles.container}>
-        <Text style={styles.instructions}>
-          Sélectionnez ou décrivez le motif du blocage. L'équipe support DaloaDelivery sera
-          immédiatement notifiée.
-        </Text>
-
-        {/* Quick reasons */}
-        <View style={styles.tagsRow}>
-          {QUICK_REASONS.map((tag) => (
-            <TouchableOpacity
-              key={tag}
-              onPress={() => handleSelectQuickReason(tag)}
-              style={styles.tag}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.tagText}>{tag}</Text>
-            </TouchableOpacity>
-          ))}
+        <View style={styles.cases}>
+          {CASES.map(({ label, Icon }) => {
+            const on = picked === label;
+            return (
+              <AppPressable
+                key={label}
+                haptic="selection"
+                onPress={() => setPicked(on ? null : label)}
+                style={[styles.case, on && styles.caseOn]}
+                accessibilityState={{ selected: on }}
+              >
+                <Icon size={18} color={on ? colors.primary[700] : colors.text.body} />
+                <AppText variant={on ? 'bodyStrong' : 'body'} color={on ? colors.primary[700] : colors.text.body}>
+                  {label}
+                </AppText>
+              </AppPressable>
+            );
+          })}
         </View>
 
+        <AppText variant="label" color={colors.text.body}>Détails</AppText>
         <TextInput
           style={styles.input}
           multiline
           numberOfLines={3}
-          placeholder="Précisez les détails de l'incident (optionnel)..."
+          placeholder="Ex : la boutique est fermée, le gérant ne répond pas."
           placeholderTextColor={colors.text.subtle}
-          value={reason}
-          onChangeText={setReason}
+          value={details}
+          onChangeText={setDetails}
         />
 
-        <View style={{ marginTop: spacing[4] }}>
-          <Button
-            title="Transmettre l'incident"
-            variant="danger"
-            size="lg"
-            onPress={handleFormSubmit}
-            loading={loading}
-            disabled={!reason.trim() || loading}
-            fullWidth
-          />
-        </View>
+        <Button
+          title="Envoyer le signalement"
+          variant="primary"
+          size="lg"
+          onPress={handleSubmit}
+          loading={loading}
+          disabled={!reason || loading}
+          fullWidth
+        />
+        <AppPressable
+          onPress={() => Linking.openURL(getSupportWhatsAppUrl(`Urgent sur une course${reason ? ` : ${reason}` : ''}`))}
+          style={styles.urgent}
+          accessibilityLabel="Urgent : support WhatsApp"
+        >
+          <MessageCircle size={16} color={colors.whatsappDark} />
+          <AppText variant="label" color={colors.text.DEFAULT}>Urgent : support WhatsApp</AppText>
+        </AppPressable>
       </View>
     </BottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    padding: spacing[4],
-  },
-  instructions: {
-    fontSize: 13,
-    color: colors.grey[600],
-    lineHeight: 18,
-    marginBottom: spacing[2],
-  },
-  tagsRow: {
+  container: { padding: spacing[4], gap: spacing[2] },
+  cases: { gap: spacing[2], marginBottom: spacing[2] },
+  case: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: spacing[4],
-  },
-  tag: {
-    backgroundColor: colors.bg.subtle,
-    borderRadius: radii.md,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    alignItems: 'center',
+    gap: spacing[3],
+    minHeight: 52,
+    paddingHorizontal: spacing[3],
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border.DEFAULT,
+    backgroundColor: colors.bg.surface,
   },
-  tagText: {
-    fontSize: 12,
-    fontFamily: typography.families.semibold,
-    color: colors.text.body,
-  },
+  caseOn: { borderColor: colors.primary.DEFAULT, backgroundColor: colors.primary[50] },
   input: {
-    backgroundColor: colors.grey[50],
+    backgroundColor: colors.bg.surface,
     borderRadius: radii.lg,
     padding: 12,
     fontSize: 14,
+    fontFamily: typography.families.normal,
     color: colors.text.DEFAULT,
     borderWidth: 1,
     borderColor: colors.border.DEFAULT,
     minHeight: 75,
     textAlignVertical: 'top',
+    marginBottom: spacing[2],
+  },
+  urgent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[2],
+    minHeight: 48,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
   },
 });

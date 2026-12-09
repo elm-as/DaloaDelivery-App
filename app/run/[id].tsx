@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, AlertTriangle } from 'lucide-react-native';
-import { colors, showAlert, BuyerReliabilityBadge, GroupedStopsTimeline } from '@daloa/ui';
+import { AlertTriangle, Navigation, Phone, UserX } from 'lucide-react-native';
+import { colors, showAlert, GroupedStopsTimeline } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { deliveryService, antiLapinService, groupedDeliveryService } from '@daloa/api';
 import { CodRefusalReason, GroupedPickupStop } from '@daloa/types';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
 import { OtpVerificationModal } from '../../src/components/OtpVerificationModal';
 import { QrScannerModal } from '../../src/components/QrScannerModal';
-import { RunStageCard } from '../../src/components/run/RunStageCard';
+import { RunProgressHeader, RunFocusCard } from '../../src/components/run/RunFocus';
+import { PRICING_CONFIG } from '@daloa/config';
 import { RunPickupDeadlineBanner } from '../../src/components/run/RunPickupDeadlineBanner';
 import { RunOrderSummaryCard } from '../../src/components/run/RunOrderSummaryCard';
 import { RunIncidentModal } from '../../src/components/run/RunIncidentModal';
@@ -27,18 +28,6 @@ import { isFestiveSeason, festiveGreeting } from '../../src/lib/season';
 function festiveNote(): string {
   return isFestiveSeason() ? `\n\n${festiveGreeting()} et merci pour votre travail 🎄` : '';
 }
-
-const RUN_STAGE_LABELS: Record<string, string> = {
-  pending_seller_confirmation: 'En attente du vendeur',
-  awaiting_pickup: 'À accepter',
-  accepted: 'Étape 1 : Ramassage',
-  picked_up: 'Étape 2 : Livraison',
-  in_transit: 'Étape 2 : Livraison',
-  delivered: 'Livrée',
-  auto_released: 'Livrée',
-  disputed: 'Litige en cours',
-  cancelled: 'Annulée',
-};
 
 export default function DeliveryRunExecutionScreen() {
   const { id: assignmentId } = useLocalSearchParams<{ id: string }>();
@@ -353,7 +342,7 @@ export default function DeliveryRunExecutionScreen() {
     : assignment.status === 'picked_up' || assignment.status === 'in_transit';
   const isCompleted = assignment.status === 'delivered' || assignment.status === 'auto_released';
   const deliveryPrice = Number(assignment.delivery_price ?? order?.delivery_fee ?? 500);
-  const netGain = deliveryPrice - Math.round(deliveryPrice * 0.1);
+  const netGain = deliveryPrice - Math.round(deliveryPrice * PRICING_CONFIG.delivery.driverCommissionRate);
   const curfew = isCurfewActive();
   const senderPhone = isExpress ? (assignment.sender_phone || order.sender_phone) : order.seller?.phone;
   const recipientPhone = isExpress ? (assignment.recipient_phone || order.recipient_phone) : order.buyer?.phone;
@@ -369,35 +358,57 @@ export default function DeliveryRunExecutionScreen() {
     : assignment.pickup_location;
   const buyerDistrict = order.buyer?.district || assignment.recipient_district || null;
 
+  // Arrêts de la tournée (ou l'unique vendeur), puis le client.
+  const stops: GroupedPickupStop[] = isGrouped
+    ? (assignment.grouped_stops as any[]).map((st: any, idx: number) => ({
+        stopIndex: Number(st.stop_index) || idx + 1,
+        sellerId: st.seller_id,
+        shopName: st.shop_name || st.seller_name || 'Boutique',
+        address: st.address || st.pickup_address,
+        district: st.district,
+        latitude: st.latitude ?? st.lat ?? null,
+        longitude: st.longitude ?? st.lng ?? null,
+        phone: st.seller_phone ?? st.phone ?? null,
+        status: st.status === 'picked_up' || st.status === 'cancelled' ? st.status : 'pending',
+        cancelReason: st.cancel_reason ?? null,
+      }))
+    : [];
+  const liveStops = stops.filter((st) => st.status !== 'cancelled');
+  const nextStop = liveStops.find((st) => st.status === 'pending') || null;
+  const pickedNames = liveStops.filter((st) => st.status === 'picked_up').map((st) => st.shopName);
+  const totalSteps = (isGrouped ? Math.max(1, liveStops.length) : 1) + 1;
+  const doneSteps = isCompleted
+    ? totalSteps
+    : isDeliveryStage
+      ? totalSteps - 1
+      : isGrouped
+        ? pickedNames.length
+        : 0;
+  const pickupName = isExpress
+    ? assignment.sender_name || order.sender_name || 'Expéditeur'
+    : order.seller?.shop_name || order.seller?.full_name || 'Boutique';
+  const clientName = isExpress
+    ? assignment.recipient_name || order.recipient_name || 'Destinataire'
+    : order.buyer?.full_name || 'Client';
+  const canAct = !isCompleted && assignment.status !== 'cancelled' && assignment.status !== 'disputed';
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.8}>
-          <ChevronLeft size={22} color={colors.text.DEFAULT} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Course #{assignment.id.slice(0, 8).toUpperCase()}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <RunProgressHeader
+        title={isGrouped ? `Course · ${liveStops.length} boutiques` : isExpress ? 'Course Express' : 'Course'}
+        total={totalSteps}
+        done={doneSteps}
+        onBack={() => router.back()}
+        onProblem={canAct ? () => setIsIncidentModalOpen(true) : undefined}
+      />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {curfew && (
           <View style={styles.curfewBanner}>
-            <AlertTriangle size={18} color={colors.categories.home.text} />
-            <Text style={styles.curfewText}>
-              Couvre-feu logistique en vigueur (22h30 - 05h30). Soyez vigilant lors de vos déplacements.
-            </Text>
+            <AlertTriangle size={18} color={colors.primary[700]} />
+            <Text style={styles.curfewText}>Pause de nuit (22 h 30 à 5 h 30) : soyez prudent sur la route.</Text>
           </View>
         )}
-
-        <View style={styles.gainCard}>
-          <View>
-            <Text style={styles.gainLabel}>{isExpress ? 'Gain Net Express (90%)' : 'Gain Net (90%)'}</Text>
-            <Text style={styles.gainAmount}>{formatFCFA(netGain)}</Text>
-          </View>
-          <View style={styles.stageStatusBadge}>
-            <Text style={styles.stageStatusText}>{RUN_STAGE_LABELS[assignment.status] ?? 'Course indisponible'}</Text>
-          </View>
-        </View>
 
         {isPickupStage && (
           <RunPickupDeadlineBanner
@@ -408,20 +419,98 @@ export default function DeliveryRunExecutionScreen() {
           />
         )}
 
-        {assignment.is_grouped && Array.isArray(assignment.grouped_stops) && assignment.grouped_stops.length > 0 && (
+        {/* Collecte : tournée multi-boutiques */}
+        {isPickupStage && isGrouped && nextStop && (
+          <RunFocusCard
+            kicker={`Arrêt ${pickedNames.length + 1} sur ${liveStops.length}`}
+            title={nextStop.shopName}
+            subtitle={[nextStop.district, nextStop.address].filter(Boolean).join(', ') || null}
+            note={pickedNames.length > 0 ? `Déjà récupéré : ${pickedNames.join(', ')}` : null}
+            actions={[
+              ...(nextStop.phone ? [{ label: 'Appeler', icon: <Phone size={18} color={colors.status.successDark} />, onPress: () => makePhoneCall(nextStop.phone!) }] : []),
+              { label: 'GPS', icon: <Navigation size={18} color={colors.secondary.DEFAULT} />, onPress: () => openExternalGps(nextStop.address || nextStop.shopName, nextStop.latitude ?? undefined, nextStop.longitude ?? undefined) },
+              { label: 'Problème', icon: <AlertTriangle size={18} color={colors.status.errorDark} />, onPress: () => setStopForSkip(nextStop), tone: 'danger' as const },
+            ]}
+            primary={{ title: 'Je suis arrivé : code du vendeur', onPress: () => handleConfirmGroupedStop(nextStop) }}
+          />
+        )}
+
+        {/* Collecte : un seul vendeur ou expéditeur */}
+        {isPickupStage && !isGrouped && (
+          <RunFocusCard
+            kicker={isExpress ? 'Récupérer chez l’expéditeur' : 'Récupérer à la boutique'}
+            title={pickupName}
+            subtitle={[sellerDistrict, pickupLocation !== pickupName ? pickupLocation : null].filter(Boolean).join(', ') || null}
+            actions={[
+              ...(senderPhone ? [{ label: 'Appeler', icon: <Phone size={18} color={colors.status.successDark} />, onPress: () => makePhoneCall(senderPhone) }] : []),
+              {
+                label: 'GPS',
+                icon: <Navigation size={18} color={colors.secondary.DEFAULT} />,
+                onPress: () => openExternalGps(pickupLocation, isExpress ? assignment.pickup_lat : order.seller?.shop_latitude, isExpress ? assignment.pickup_lng : order.seller?.shop_longitude),
+              },
+            ]}
+            primary={{ title: isExpress ? 'Je suis arrivé : code de l’expéditeur' : 'Je suis arrivé : code du vendeur', onPress: () => handleOpenOtpModal('pickup') }}
+            link={{ title: 'Scanner le QR à la place', onPress: () => { setOtpType('pickup'); setIsScannerOpen(true); } }}
+          />
+        )}
+
+        {/* Livraison au client */}
+        {isDeliveryStage && (
+          <RunFocusCard
+            kicker={isGrouped ? 'Tout est récupéré · dernier arrêt' : 'Colis récupéré · en route vers le client'}
+            title={`${clientName}${buyerDistrict ? ` · ${buyerDistrict}` : ''}`}
+            subtitle={assignment.dropoff_location || null}
+            cash={isCashOnDelivery ? { amount: cashToCollect, hint: 'Laissez le client vérifier avant de prendre l’argent.' } : null}
+            actions={[
+              ...(recipientPhone ? [{ label: 'Appeler', icon: <Phone size={18} color={colors.status.successDark} />, onPress: () => makePhoneCall(recipientPhone) }] : []),
+              {
+                label: 'GPS',
+                icon: <Navigation size={18} color={colors.secondary.DEFAULT} />,
+                onPress: () => openExternalGps(assignment.dropoff_location, isExpress ? assignment.dropoff_lat : order.delivery_lat, isExpress ? assignment.dropoff_lng : order.delivery_lng),
+              },
+              ...(isCashOnDelivery
+                ? [{ label: 'Refus ou injoignable', icon: <UserX size={18} color={colors.status.errorDark} />, onPress: () => setIsCodRefusalModalOpen(true), tone: 'danger' as const }]
+                : []),
+            ]}
+            note={
+              !isExpress && order.buyer && isCashOnDelivery
+                ? (order.buyer.cod_refused_count ?? 0) > 0
+                  ? `Ce client a déjà refusé ${order.buyer.cod_refused_count} commande${(order.buyer.cod_refused_count ?? 0) > 1 ? 's' : ''}. Appelez-le avant d’arriver.`
+                  : null
+                : null
+            }
+            primary={
+              isCashOnDelivery
+                ? { title: 'Argent reçu : valider la livraison', onPress: () => handleConfirmCashDelivery(null) }
+                : { title: 'Code du client', onPress: () => handleOpenOtpModal('delivery') }
+            }
+            link={
+              isGrouped && activeGroupItems.length > 1
+                ? { title: 'Le client refuse un article', onPress: () => setIsRefusalOpen(true) }
+                : !isCashOnDelivery
+                  ? { title: 'Scanner le QR à la place', onPress: () => { setOtpType('delivery'); setIsScannerOpen(true); } }
+                  : null
+            }
+          />
+        )}
+
+        {isCompleted && (
+          <RunFocusCard
+            kicker="Livraison terminée"
+            title={`+${formatFCFA(netGain)} pour vous`}
+            subtitle="Votre part arrive automatiquement sur votre Mobile Money."
+            actions={[]}
+            primary={{ title: 'Voir d’autres courses', onPress: () => router.replace('/(tabs)/available' as any) }}
+          />
+        )}
+
+        {/* Tous les arrêts d'une tournée */}
+        {isGrouped && (
           <View style={{ marginBottom: 12 }}>
             <GroupedStopsTimeline
-              stops={assignment.grouped_stops.map((s: any, idx: number) => ({
-                stopIndex: Number(s.stop_index) || idx + 1,
-                sellerId: s.seller_id,
-                shopName: s.shop_name || s.seller_name || 'Boutique',
-                address: s.address || s.pickup_address,
-                district: s.district,
-                status: s.status === 'picked_up' || s.status === 'cancelled' ? s.status : 'pending',
-                cancelReason: s.cancel_reason ?? null,
-              }))}
+              stops={stops}
               dropoffAddress={assignment.dropoff_location || 'Adresse client'}
-              totalStops={Number(assignment.group_total_stops ?? assignment.grouped_stops.length)}
+              totalStops={Number(assignment.group_total_stops ?? stops.length)}
               completedStops={Number(assignment.group_completed_stops) || 0}
               onConfirmStop={isPickupStage ? handleConfirmGroupedStop : undefined}
               onSkipStop={isPickupStage ? setStopForSkip : undefined}
@@ -430,86 +519,12 @@ export default function DeliveryRunExecutionScreen() {
           </View>
         )}
 
-        {!isGrouped && (
-        <RunStageCard
-          stepNumber={1}
-          title={isExpress ? "Ramassage chez l'Expéditeur" : 'Ramassage chez le Vendeur'}
-          district={sellerDistrict}
-          location={pickupLocation || 'Quartier Vendeur'}
-          partnerName={isExpress ? (assignment.sender_name || order.sender_name || 'Expéditeur') : (order.seller?.shop_name || order.seller?.full_name || 'Boutique Vendeur')}
-          partnerPhone={senderPhone || 'Non renseigné'}
-          isActive={isPickupStage}
-          isDone={isDeliveryStage || isCompleted}
-          onCall={() => makePhoneCall(senderPhone)}
-          onGps={() => openExternalGps(pickupLocation, isExpress ? assignment.pickup_lat : order.seller?.shop_latitude, isExpress ? assignment.pickup_lng : order.seller?.shop_longitude)}
-          onScan={() => { setOtpType('pickup'); setIsScannerOpen(true); }}
-          onEnterOtp={() => handleOpenOtpModal('pickup')}
-          scanButtonText="Scanner le QR code"
-        />
-        )}
-
-        <RunStageCard
-          stepNumber={2}
-          title={isExpress ? 'Livraison au Destinataire' : "Livraison chez l'Acheteur"}
-          district={buyerDistrict}
-          location={assignment.dropoff_location || 'Quartier Destinataire'}
-          partnerName={isExpress ? (assignment.recipient_name || order.recipient_name || 'Destinataire') : (order.buyer?.full_name || 'Client Destinataire')}
-          partnerPhone={recipientPhone || 'Non renseigné'}
-          isActive={isDeliveryStage}
-          isDone={isCompleted}
-          onCall={() => makePhoneCall(recipientPhone)}
-          onGps={() => openExternalGps(assignment.dropoff_location, isExpress ? assignment.dropoff_lat : order.delivery_lat, isExpress ? assignment.dropoff_lng : order.delivery_lng)}
-          onScan={() => { setOtpType('delivery'); setIsScannerOpen(true); }}
-          onEnterOtp={() => handleOpenOtpModal('delivery')}
-          scanButtonText="Scanner le QR code"
-          primaryAction={
-            isCashOnDelivery
-              ? { title: `Livré et encaissé · ${formatFCFA(cashToCollect)}`, onPress: () => handleConfirmCashDelivery(null) }
-              : undefined
-          }
-          secondaryAction={
-            isCashOnDelivery && isDeliveryStage && !isCompleted
-              ? { title: 'Signaler un refus / Injoignable', onPress: () => setIsCodRefusalModalOpen(true), variant: 'outline' }
-              : undefined
-          }
-          reliabilityBadge={
-            !isExpress && order.buyer ? (
-              <BuyerReliabilityBadge
-                compact
-                score={order.buyer.cod_reliability_score}
-                tier={
-                  (order.buyer.cod_refused_count ?? 0) >= 2
-                    ? 'at_risk'
-                    : (order.buyer.cod_refused_count ?? 0) === 1
-                    ? 'warning'
-                    : (order.buyer.cod_delivered_count ?? 0) === 0
-                    ? 'new_client'
-                    : 'verified'
-                }
-              />
-            ) : undefined
-          }
-        />
-
-        {isGrouped && isDeliveryStage && activeGroupItems.length > 1 && (
-          <TouchableOpacity onPress={() => setIsRefusalOpen(true)} style={styles.incidentBtn} activeOpacity={0.8} accessibilityRole="button">
-            <Text style={[styles.incidentBtnText, { color: colors.text.body }]}>Le client refuse un article</Text>
-          </TouchableOpacity>
-        )}
-
         <RunOrderSummaryCard
           assignment={assignment}
           order={order}
           isExpress={isExpress}
           deliveryPrice={deliveryPrice}
         />
-
-        {!isCompleted && assignment.status !== 'cancelled' && (
-          <TouchableOpacity onPress={() => setIsIncidentModalOpen(true)} style={styles.incidentBtn} activeOpacity={0.8}>
-            <AlertTriangle size={16} color={colors.status.errorDark} />
-            <Text style={styles.incidentBtnText}>Signaler un incident ou litige</Text>
-          </TouchableOpacity>
-        )}
       </ScrollView>
 
       <QrScannerModal
