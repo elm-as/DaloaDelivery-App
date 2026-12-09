@@ -26,7 +26,7 @@ export interface QrScannerModalProps {
 /**
  * Scanner QR plein écran (100% Expo Go). Le livreur scanne le QR présenté par
  * le vendeur (pickup) ou l'acheteur (delivery). Le QR encode
- * `daloa:<type>:<orderRef>:<code>` ; on extrait le code à 4 chiffres.
+ * `daloa:<type>:<orderRef>:<code>` ; on extrait le code, toujours à 6 chiffres.
  */
 export const QrScannerModal: React.FC<QrScannerModalProps> = ({
   visible,
@@ -50,14 +50,14 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
       if (scanned) return;
       setScanned(true);
 
-      // Formats acceptés : "daloa:pickup:ORDER:1234" ou un code à 4 chiffres brut.
+      // Formats acceptés : "daloa:pickup:ORDER:482910" ou un code brut à 6 chiffres (format de la base).
       let code = '';
-      const qrMatch = data.match(/^daloa:(pickup|delivery):(.+):(\d{4,6})$/i);
+      const qrMatch = data.match(/^daloa:(pickup|delivery):(.+):(\d{6})$/i);
       if (qrMatch) {
         code = qrMatch[3];
       } else {
         const digits = data.replace(/\D/g, '');
-        if (digits.length >= 4 && digits.length <= 6) code = digits;
+        if (digits.length === 6) code = digits;
       }
 
       if (code) {
