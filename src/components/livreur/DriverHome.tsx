@@ -7,6 +7,8 @@ import { AppPressable, AppText, BottomSheet, colors, radii, spacing, typography 
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { PRICING_CONFIG, calculateDeliveryFee } from '@daloa/config';
 import { distanceFromDriver, runMinutes } from '../runs/RunOffer';
+import { FestiveGarland } from '../festive/FestiveGarland';
+import { FestiveGreetingCard } from '../festive/FestiveGreetingCard';
 
 /** Gain net d'une course type de 5 km, quand on n'a pas encore de moyenne du jour. */
 const TYPICAL_GAIN = (() => {
@@ -105,6 +107,7 @@ export function DriverHome(p: Props) {
 
   return (
     <View style={styles.wrap}>
+      <FestiveGarland />
       <View style={styles.hello}>
         <View style={styles.avatar}>
           <AppText style={styles.avatarText}>{initials(p.name)}</AppText>
@@ -114,6 +117,8 @@ export function DriverHome(p: Props) {
           <AppText variant="h2" numberOfLines={1}>{p.name || 'Livreur'}</AppText>
         </View>
       </View>
+
+      <FestiveGreetingCard variant="driver" firstName={p.name} style={styles.festive} />
 
       {p.activeRun && (
         <AppPressable onPress={p.onOpenActiveRun} style={styles.activeRun} accessibilityLabel="Reprendre la course en cours">
@@ -250,6 +255,7 @@ export function DriverHome(p: Props) {
 }
 
 const styles = StyleSheet.create({
+  festive: { marginHorizontal: 0, marginBottom: 0 },
   wrap: { gap: spacing[3] },
   flex: { flex: 1, minWidth: 0 },
   hello: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginBottom: spacing[1] },
