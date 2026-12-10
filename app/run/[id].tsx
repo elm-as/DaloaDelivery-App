@@ -345,7 +345,12 @@ export default function DeliveryRunExecutionScreen() {
   const netGain = deliveryPrice - Math.round(deliveryPrice * PRICING_CONFIG.delivery.driverCommissionRate);
   const curfew = isCurfewActive();
   const senderPhone = isExpress ? (assignment.sender_phone || order.sender_phone) : order.seller?.phone;
-  const recipientPhone = isExpress ? (assignment.recipient_phone || order.recipient_phone) : order.buyer?.phone;
+  // Cadeau (« Offrir ») : livré au destinataire, déjà payé ; on l'appelle lui, pas l'acheteur.
+  const isGift = Boolean((order as any)?.is_gift);
+  const giftName: string | null = isGift ? order.recipient_name || assignment.recipient_name || null : null;
+  const recipientPhone = isExpress
+    ? (assignment.recipient_phone || order.recipient_phone)
+    : (isGift && (order.recipient_phone || assignment.recipient_phone)) || order.buyer?.phone;
 
   const isGenericPickup =
     !assignment.pickup_location ||
@@ -389,7 +394,7 @@ export default function DeliveryRunExecutionScreen() {
     : order.seller?.shop_name || order.seller?.full_name || 'Boutique';
   const clientName = isExpress
     ? assignment.recipient_name || order.recipient_name || 'Destinataire'
-    : order.buyer?.full_name || 'Client';
+    : giftName || order.buyer?.full_name || 'Client';
   // « Avant de valider, vérifiez » : les articles de la boutique, puis l'état du colis.
   const itemLabel = (title?: string | null, qty?: number | null) =>
     title ? `${qty && qty > 1 ? `${qty} × ` : ''}${title}` : null;
@@ -478,7 +483,7 @@ export default function DeliveryRunExecutionScreen() {
         {/* Livraison au client */}
         {isDeliveryStage && (
           <RunFocusCard
-            kicker={isGrouped ? 'Tout est récupéré · dernier arrêt' : 'Colis récupéré · en route vers le client'}
+            kicker={isGift ? 'Cadeau 🎁 · déjà payé' : isGrouped ? 'Tout est récupéré · dernier arrêt' : 'Colis récupéré · en route vers le client'}
             title={`${clientName}${buyerDistrict ? ` · ${buyerDistrict}` : ''}`}
             subtitle={assignment.dropoff_location || null}
             cash={isCashOnDelivery ? { amount: cashToCollect, hint: 'Laissez le client vérifier avant de prendre l’argent.' } : null}
@@ -494,7 +499,9 @@ export default function DeliveryRunExecutionScreen() {
                 : []),
             ]}
             note={
-              !isExpress && order.buyer && isCashOnDelivery
+              isGift
+                ? `C’est un cadeau pour ${clientName}. Ne parlez pas du prix et appelez ${clientName}, pas l’acheteur.`
+                : !isExpress && order.buyer && isCashOnDelivery
                 ? (order.buyer.cod_refused_count ?? 0) > 0
                   ? `Ce client a déjà refusé ${order.buyer.cod_refused_count} commande${(order.buyer.cod_refused_count ?? 0) > 1 ? 's' : ''}. Appelez-le avant d’arriver.`
                   : null
