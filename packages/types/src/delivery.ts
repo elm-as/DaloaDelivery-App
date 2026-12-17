@@ -92,6 +92,8 @@ export interface AvailableDeliveryRun {
   productPhoto?: string | null;
   createdAt: string;
   isExpress?: boolean;
+  /** Commande DaloaFood : repas à livrer vite. */
+  isFood?: boolean;
   packageDescription?: string | null;
   packageType?: string | null;
   senderName?: string;

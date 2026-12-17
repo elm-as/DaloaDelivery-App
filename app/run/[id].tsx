@@ -246,6 +246,8 @@ export default function DeliveryRunExecutionScreen() {
   };
 
   const isExpress = Boolean(assignment?.is_express || (order as any)?.order_type === 'express');
+  const isFood = (order as any)?.order_type === 'food' || assignment?.package_type === 'food';
+  const foodResto: string | null = isFood ? String(assignment?.package_description || '').replace(/^Repas : /, '') || null : null;
   const isGrouped = Boolean(assignment?.is_grouped && Array.isArray(assignment?.grouped_stops) && assignment.grouped_stops.length > 0);
   const activeGroupItems = groupOrders
     .filter((o) => ['in_transit', 'picked_up'].includes(o.status))
@@ -350,7 +352,7 @@ export default function DeliveryRunExecutionScreen() {
   const giftName: string | null = isGift ? order.recipient_name || assignment.recipient_name || null : null;
   const recipientPhone = isExpress
     ? (assignment.recipient_phone || order.recipient_phone)
-    : (isGift && (order.recipient_phone || assignment.recipient_phone)) || order.buyer?.phone;
+    : (isGift && (order.recipient_phone || assignment.recipient_phone)) || (order as any).contact_phone || order.buyer?.phone;
 
   const isGenericPickup =
     !assignment.pickup_location ||
@@ -391,6 +393,7 @@ export default function DeliveryRunExecutionScreen() {
         : 0;
   const pickupName = isExpress
     ? assignment.sender_name || order.sender_name || 'Expéditeur'
+    : foodResto ? foodResto
     : order.seller?.shop_name || order.seller?.full_name || 'Boutique';
   const clientName = isExpress
     ? assignment.recipient_name || order.recipient_name || 'Destinataire'
@@ -405,13 +408,18 @@ export default function DeliveryRunExecutionScreen() {
         .filter(Boolean) as string[]
     : isExpress
       ? [order.package_description || assignment.package_description].filter(Boolean)
+      : isFood
+        ? ((order as any).food_order_items as any[] ?? []).map((it) => {
+            const opts = Array.isArray(it.options) ? it.options.map((o: any) => o.label).filter(Boolean).join(', ') : '';
+            return itemLabel(opts ? `${it.name} (${opts})` : it.name, it.quantity);
+          })
       : ((order.order_items as any[])?.length
           ? (order.order_items as any[]).map((it) => itemLabel(it.listings?.title, it.quantity))
           : [itemLabel(order.listings?.title, order.quantity)]
         ).filter(Boolean) as string[];
   const otpChecklist =
     otpType === 'pickup'
-      ? [...pickupItems, 'Colis fermé, nom du client dessus']
+      ? [...pickupItems, isFood ? 'Sac fermé, boissons à part, rien ne coule' : 'Colis fermé, nom du client dessus']
       : [
           'Le client a vérifié son colis',
           ...(isCashOnDelivery ? [`Argent reçu : ${formatFCFA(cashToCollect)}`] : []),
@@ -421,7 +429,7 @@ export default function DeliveryRunExecutionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <RunProgressHeader
-        title={isGrouped ? `Course · ${liveStops.length} boutiques` : isExpress ? 'Course Express' : 'Course'}
+        title={isGrouped ? `Course · ${liveStops.length} boutiques` : isExpress ? 'Course Express' : isFood ? 'Course repas' : 'Course'}
         total={totalSteps}
         done={doneSteps}
         onBack={() => router.back()}
@@ -464,7 +472,7 @@ export default function DeliveryRunExecutionScreen() {
         {/* Collecte : un seul vendeur ou expéditeur */}
         {isPickupStage && !isGrouped && (
           <RunFocusCard
-            kicker={isExpress ? 'Récupérer chez l’expéditeur' : 'Récupérer à la boutique'}
+            kicker={isExpress ? 'Récupérer chez l’expéditeur' : isFood ? 'Récupérer au resto' : 'Récupérer à la boutique'}
             title={pickupName}
             subtitle={[sellerDistrict, pickupLocation !== pickupName ? pickupLocation : null].filter(Boolean).join(', ') || null}
             actions={[
@@ -472,10 +480,10 @@ export default function DeliveryRunExecutionScreen() {
               {
                 label: 'GPS',
                 icon: <Navigation size={18} color={colors.secondary.DEFAULT} />,
-                onPress: () => openExternalGps(pickupLocation, isExpress ? assignment.pickup_lat : order.seller?.shop_latitude, isExpress ? assignment.pickup_lng : order.seller?.shop_longitude),
+                onPress: () => openExternalGps(pickupLocation, isExpress || isFood ? assignment.pickup_lat : order.seller?.shop_latitude, isExpress || isFood ? assignment.pickup_lng : order.seller?.shop_longitude),
               },
             ]}
-            primary={{ title: isExpress ? 'Je suis arrivé : code de l’expéditeur' : 'Je suis arrivé : code du vendeur', onPress: () => handleOpenOtpModal('pickup') }}
+            primary={{ title: isExpress ? 'Je suis arrivé : code de l’expéditeur' : isFood ? 'Je suis au resto : code du resto' : 'Je suis arrivé : code du vendeur', onPress: () => handleOpenOtpModal('pickup') }}
             link={{ title: 'Scanner le QR à la place', onPress: () => { setOtpType('pickup'); setIsScannerOpen(true); } }}
           />
         )}

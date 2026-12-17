@@ -72,6 +72,7 @@ export function RunOfferCard({
         <View style={styles.badges}>
           {stops > 1 && <Badge text={`${stops} arrêts`} bg={colors.primary[50]} fg={colors.primary[700]} />}
           {Boolean(run.cashToCollect) && <Badge text="Espèces" bg={colors.status.warningLight} fg={colors.status.warningDark} />}
+          {run.isFood && <Badge text="Repas, à livrer vite" bg={colors.status.errorLight} fg={colors.status.errorDark} />}
           {run.isExpress && <Badge text="Express" bg={colors.secondary[50]} fg={colors.secondary.DEFAULT} />}
         </View>
         <AppText style={styles.gain}>{formatFCFA(run.driverNetGain)}</AppText>
@@ -124,7 +125,7 @@ export function AcceptRunSheet({
       <View style={styles.sheet}>
         <View style={styles.sheetHead}>
           <AppText variant="body" color={colors.text.body}>
-            {grouped ? `Course groupée · ${stops.length} boutiques` : run.isExpress ? 'Course Express' : 'Course'}
+            {grouped ? `Course groupée · ${stops.length} boutiques` : run.isExpress ? 'Course Express' : run.isFood ? 'Course repas' : 'Course'}
           </AppText>
           <View style={styles.sheetGain}>
             <AppText style={styles.gain}>{formatFCFA(run.driverNetGain)}</AppText>

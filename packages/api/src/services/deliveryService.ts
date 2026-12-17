@@ -42,7 +42,7 @@ async function sweepStaleAcceptedRunsIfNeeded(): Promise<void> {
 export const SAFE_DELIVERY_ASSIGNMENT_COLUMNS =
   'id, order_id, seller_id, delivery_person_id, status, is_private, is_express, is_grouped, delivery_group_id, group_total_stops, group_completed_stops, grouped_stops, pickup_confirmed_by_seller, pickup_confirmed_at, delivered_at, pickup_photo_url, delivery_photo_url, pickup_location, dropoff_location, dropoff_address, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, delivery_price, package_description, package_type, sender_name, sender_phone, recipient_name, recipient_phone, payer_role, pickup_otp_attempts, delivery_otp_attempts, current_driver_lat, current_driver_lng, location_updated_at, disputed_at, dispute_reason, accepted_at, created_at, updated_at';
 
-const RUN_DETAIL_SELECT = `${SAFE_DELIVERY_ASSIGNMENT_COLUMNS}, orders:order_id(id, order_type, delivery_address, delivery_lat, delivery_lng, total_amount, quantity, payment_method, is_grouped, delivery_group_id, package_description, package_type, sender_name, sender_phone, recipient_name, recipient_phone, payer_role, listings:listing_id(id, title, photos, price, district), order_items(id, quantity, unit_price, product_amount, listings:listing_id(title, photos)), seller:seller_id(id, full_name, shop_name, district, shop_latitude, shop_longitude), buyer:buyer_id(id, full_name, cod_reliability_score, cod_delivered_count, cod_refused_count))`;
+const RUN_DETAIL_SELECT = `${SAFE_DELIVERY_ASSIGNMENT_COLUMNS}, orders:order_id(id, order_type, contact_phone, food_note, restaurant_id, delivery_address, delivery_lat, delivery_lng, total_amount, quantity, payment_method, is_grouped, delivery_group_id, package_description, package_type, sender_name, sender_phone, recipient_name, recipient_phone, payer_role, listings:listing_id(id, title, photos, price, district), order_items(id, quantity, unit_price, product_amount, listings:listing_id(title, photos)), food_order_items(name, quantity, options), seller:seller_id(id, full_name, shop_name, district, shop_latitude, shop_longitude), buyer:buyer_id(id, full_name, cod_reliability_score, cod_delivered_count, cod_refused_count))`;
 
 export const deliveryService = {
   /**
@@ -107,6 +107,9 @@ export const deliveryService = {
     await attachContactPhones(
       deduplicated.flatMap((item: any) => [item.orders?.seller, item.orders?.buyer])
     );
+
+    // Les repas d'abord : ils refroidissent.
+    deduplicated.sort((a: any, b: any) => Number(b.orders?.order_type === 'food') - Number(a.orders?.order_type === 'food'));
 
     return deduplicated.map((item: any) => {
       const run = mapAvailableDeliveryRun(item);

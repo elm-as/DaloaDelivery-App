@@ -75,6 +75,12 @@ function resolveAvailableRunCoords(item: any): {
   const seller = order.seller || {};
   const dropoff = parseDropoffAddress(order.delivery_address);
 
+  // Repas : la position du resto est copiée sur la course (pickup_lat/lng).
+  if (order.order_type === 'food' && item.pickup_lat != null && item.pickup_lng != null && isLocationInDaloa(item.pickup_lat, item.pickup_lng)) {
+    seller.shop_latitude = item.pickup_lat;
+    seller.shop_longitude = item.pickup_lng;
+  }
+
   const isSellerGpsValid =
     seller.shop_latitude != null &&
     seller.shop_longitude != null &&
@@ -119,6 +125,7 @@ function buildBaseRunFields(
   const driverFee = calculatePlatformCommission(deliveryPrice);
 
   const isExpress = Boolean(item.is_express || order.order_type === 'express');
+  const isFood = order.order_type === 'food' || item.package_type === 'food';
   const senderName =
     order.sender_name || item.sender_name || seller.shop_name || seller.full_name || 'Expéditeur';
   const senderPhone = order.sender_phone || item.sender_phone || seller.phone || null;
@@ -133,6 +140,7 @@ function buildBaseRunFields(
     !rawPickup || rawPickup.toLowerCase().includes('boutique du vendeur')
       ? `${seller.shop_name || 'Vendeur'} (${seller.district || listing.district || 'Daloa'})`
       : rawPickup;
+  const foodResto = isFood ? (packageDesc || '').replace(/^Repas : /, '') || rawPickup.split(',')[0] : null;
   const itemsCount = Array.isArray(order.order_items) ? order.order_items.length : 0;
   const baseTitle = listing.title || order.order_items?.[0]?.listings?.title || 'Colis DaloaMarket';
   const multiTitle =
@@ -144,7 +152,7 @@ function buildBaseRunFields(
     pickupLocation,
     dropoffLocation:
       item.dropoff_location || item.dropoff_address || dropoff.address || 'Adresse client',
-    pickupDistrict: seller.district || listing.district || 'Daloa Centre',
+    pickupDistrict: isFood ? foodResto || 'Resto' : seller.district || listing.district || 'Daloa Centre',
     dropoffDistrict: dropoff.district || 'Daloa',
     pickupCoordinates: coords.pickupCoords,
     dropoffCoordinates: coords.dropoffCoords,
@@ -153,14 +161,15 @@ function buildBaseRunFields(
     driverFee,
     driverNetGain: deliveryPrice - driverFee,
     isPrivate: item.is_private ?? false,
-    sellerName: isExpress ? senderName : seller.shop_name || seller.full_name || 'Vendeur',
+    sellerName: isExpress ? senderName : foodResto || seller.shop_name || seller.full_name || 'Vendeur',
     sellerPhone: isExpress ? senderPhone : seller.phone || null,
     buyerName: isExpress ? recipientName : buyer.full_name || buyerFallbackName,
-    buyerPhone: isExpress ? recipientPhone : buyer.phone || null,
-    productTitle: isExpress ? packageDesc || '⚡ Course Express Daloa' : multiTitle,
+    buyerPhone: isExpress ? recipientPhone : order.contact_phone || buyer.phone || null,
+    productTitle: isExpress ? packageDesc || '⚡ Course Express Daloa' : isFood ? `Repas · ${foodResto}` : multiTitle,
     productPhoto: listing.photos?.[0] || order.order_items?.[0]?.listings?.photos?.[0] || null,
     createdAt: item.created_at,
     isExpress,
+    isFood,
     packageDescription: packageDesc,
     packageType,
     senderName: isExpress ? senderName : undefined,
