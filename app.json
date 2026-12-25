@@ -17,6 +17,13 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.daloamarket.delivery",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleAllowMixedLocalizations": true,
+        "LSApplicationQueriesSchemes": ["whatsapp"]
+      },
       "associatedDomains": [
         "applinks:delivery.daloamarket.com"
       ]
@@ -100,23 +107,33 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "DaloaDelivery a besoin de votre localisation pour vous assigner des courses proches et valider le ramassage chez les vendeurs."
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationWhenInUsePermission": "DaloaDelivery a besoin de votre localisation pour vous assigner des courses proches et valider le ramassage chez les vendeurs."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "DaloaDelivery utilise la caméra pour prendre la photo de preuve du colis au ramassage et à la livraison."
+          "cameraPermission": "DaloaDelivery utilise la caméra pour prendre la photo de preuve du colis au ramassage et à la livraison.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "DaloaDelivery a besoin d'accéder à vos documents pour la vérification CNI/KYC."
+          "photosPermission": "DaloaDelivery ouvre vos photos pour ajouter votre photo de profil et vos pièces d'identité.",
+          "microphonePermission": false
         }
       ],
       [
