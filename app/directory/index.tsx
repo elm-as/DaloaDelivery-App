@@ -34,7 +34,7 @@ export default function DeliverersDirectoryScreen() {
     async function fetchDeliverers() {
       try {
         const { data } = await supabase
-          .from('delivery_persons')
+          .from('delivery_persons_directory')
           .select('*')
           .order('rating', { ascending: false });
         setDeliverers(data || []);
