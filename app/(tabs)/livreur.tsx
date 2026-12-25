@@ -141,6 +141,7 @@ export default function LivreurTabScreen() {
             hasLocation={hasLocation}
             locating={locating}
             onUpdateLocation={handleUpdateLocation}
+            onOpenTraining={() => router.push('/training' as any)}
           />
         </View>
         <View style={{ height: 32 }} />

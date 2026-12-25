@@ -206,6 +206,9 @@ export default function AvailableRunsScreen() {
           <Text style={styles.curfewSub}>
             Pas de nouvelles courses entre 22 h 30 et 5 h 30, pour votre sécurité. Reprise à 5 h 30.
           </Text>
+          <View style={{ marginTop: 14 }}>
+            <Button title="Faire une course d’essai" variant="outline" size="md" onPress={() => router.push('/training' as any)} />
+          </View>
         </View>
       ) : !isOnline ? (
         <View style={styles.offlineBox}>
@@ -252,7 +255,8 @@ export default function AvailableRunsScreen() {
               <Text style={styles.emptySub}>
                 Restez en ligne : une alerte sonne dès qu’une course arrive près de vous.
               </Text>
-              <View style={{ marginTop: 14 }}>
+              <View style={{ marginTop: 14, gap: 10 }}>
+                <Button title="Faire une course d’essai" variant="primary" size="md" onPress={() => router.push('/training' as any)} />
                 <Button title="Actualiser" variant="outline" size="md" onPress={() => refetch()} />
               </View>
             </View>

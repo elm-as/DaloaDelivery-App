@@ -8,9 +8,6 @@ export function HomeRecruitCard() {
 
   return (
     <View style={styles.recruitCard}>
-      <View style={styles.recruitBadge}>
-        <Text style={styles.recruitBadgeText}>OPPORTUNITÉ</Text>
-      </View>
       <Text style={styles.recruitTitle}>Vous êtes coursier à Daloa ?</Text>
       <Text style={styles.recruitBody}>
         Rejoignez le réseau DaloaDelivery, recevez des courses directement sur votre
@@ -32,6 +29,9 @@ export function HomeRecruitCard() {
           <Text style={styles.recruitSecondaryText}>Espace livreur</Text>
         </TouchableOpacity>
       </View>
+      <TouchableOpacity activeOpacity={0.7} onPress={() => router.push('/training' as any)} style={styles.recruitLink}>
+        <Text style={styles.recruitLinkText}>Essayer une course, sans compte</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -42,35 +42,20 @@ const styles = StyleSheet.create({
     marginTop: spacing[5],
     padding: spacing[4],
     borderRadius: radii['2xl'],
-    backgroundColor: colors.bg.inverse,
-    overflow: 'hidden',
-  },
-  recruitBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    backgroundColor: colors.primary[900],
+    backgroundColor: colors.primary[50],
     borderWidth: 1,
-    borderColor: colors.primary[700],
-    marginBottom: spacing[2],
-  },
-  recruitBadgeText: {
-    fontSize: 9.5,
-    fontFamily: typography.families.black,
-    letterSpacing: 1,
-    color: colors.primary[200],
+    borderColor: colors.primary[100],
   },
   recruitTitle: {
     fontSize: 17,
     fontFamily: typography.families.black,
-    color: colors.text.inverse,
+    color: colors.text.DEFAULT,
     marginBottom: 4,
   },
   recruitBody: {
     fontSize: 12.5,
     lineHeight: 18,
-    color: colors.grey[300],
+    color: colors.text.body,
     marginBottom: spacing[3],
   },
   recruitActions: {
@@ -93,14 +78,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     borderRadius: radii.xl,
-    backgroundColor: colors.grey[800],
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: colors.grey[700],
+    borderColor: colors.border.DEFAULT,
     alignItems: 'center',
   },
   recruitSecondaryText: {
     fontSize: 12.5,
     fontFamily: typography.families.extrabold,
-    color: colors.text.inverse,
+    color: colors.text.DEFAULT,
   },
+  recruitLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: spacing[1] },
+  recruitLinkText: { fontSize: 14, fontFamily: typography.families.semibold, color: colors.primary[700] },
 });

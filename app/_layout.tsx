@@ -120,6 +120,7 @@ export default function DeliveryRootLayout() {
               >
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="run/[id]" options={{ headerShown: false }} />
+                <Stack.Screen name="training" options={{ headerShown: false }} />
                 <Stack.Screen name="directory/index" options={{ headerShown: false }} />
                 <Stack.Screen name="directory/[id]" options={{ headerShown: false }} />
                 <Stack.Screen name="verification/index" options={{ headerShown: false }} />

@@ -25,6 +25,8 @@ export interface OtpVerificationModalProps {
   checklist?: string[];
   /** Ouvre le scanner QR à la place de la saisie. */
   onScan?: () => void;
+  /** Course d'essai : le code à recopier est affiché et la photo devient facultative. */
+  practiceCode?: string;
 }
 
 export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
@@ -37,6 +39,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   partyName,
   checklist,
   onScan,
+  practiceCode,
 }) => {
   const [otpCode, setOtpCode] = useState(initialCode);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -94,7 +97,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       setErrorMsg(`Saisissez les 6 chiffres donnés par ${personRole}.`);
       return;
     }
-    if (!photoUri) {
+    if (!photoUri && !practiceCode) {
       setCodeError(false);
       setErrorMsg('Prenez une photo du colis avant de confirmer.');
       return;
@@ -103,7 +106,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     try {
       setErrorMsg(null);
       setCodeError(false);
-      await onSubmit(otpCode, photoUri, photoBase64);
+      await onSubmit(otpCode, photoUri ?? '', photoBase64);
       setOtpCode('');
       setPhotoUri(null);
       setPhotoBase64(null);
@@ -117,9 +120,11 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={modalTitle}>
       <View style={styles.content}>
         <Text style={styles.lead}>
-          {isPickup
-            ? 'Demandez le code affiché sur le téléphone du vendeur.'
-            : 'Demandez au client son code de remise.'}
+          {practiceCode
+            ? `Pour cet essai, ${personRole} vous donne le code ${practiceCode.slice(0, 3)}\u00A0${practiceCode.slice(3)}.`
+            : isPickup
+              ? 'Demandez le code affiché sur le téléphone du vendeur.'
+              : 'Demandez au client son code de remise.'}
         </Text>
         <OtpInput
           length={6}
@@ -135,7 +140,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           </TouchableOpacity>
         )}
 
-        <Text style={styles.photoLabel}>{isPickup ? 'Photo du colis (obligatoire)' : 'Photo de la remise (obligatoire)'}</Text>
+        <Text style={styles.photoLabel}>{isPickup ? 'Photo du colis' : 'Photo de la remise'} ({practiceCode ? 'facultative pour l’essai' : 'obligatoire'})</Text>
         {photoUri ? (
           <View style={styles.photoRowDone}>
             <Image source={{ uri: photoUri }} style={styles.photoThumb} />
@@ -188,13 +193,13 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           variant="primary"
           size="lg"
           loading={loading}
-          disabled={otpCode.length !== 6 || !photoUri || loading}
+          disabled={otpCode.length !== 6 || (!photoUri && !practiceCode) || loading}
           onPress={handleConfirm}
           fullWidth
           style={styles.submitBtn}
         />
         <Text style={styles.gpsNote}>
-          Votre position est vérifiée : restez à moins de 100 m {isPickup ? 'de la boutique' : 'du client'}.
+          {practiceCode ? 'Pendant une vraie course, votre position est vérifiée' : 'Votre position est vérifiée'} : restez à moins de 100 m {isPickup ? 'de la boutique' : 'du client'}.
         </Text>
       </View>
     </BottomSheet>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { ChevronRight, MapPin, Moon, Navigation, Star, Target, Wallet } from 'lucide-react-native';
+import { ChevronRight, GraduationCap, MapPin, Moon, Navigation, Star, Target, Wallet } from 'lucide-react-native';
 import { AvailableDeliveryRun, Coordinates } from '@daloa/types';
 import { AppPressable, AppText, BottomSheet, colors, radii, spacing, typography } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
@@ -78,6 +78,7 @@ interface Props {
   hasLocation: boolean;
   locating: boolean;
   onUpdateLocation: () => void;
+  onOpenTraining: () => void;
 }
 
 /** Accueil livreur (maquette « Accueil livreur »). */
@@ -202,6 +203,18 @@ export function DriverHome(p: Props) {
             <AppText variant="caption" color={colors.text.body}>
               {p.runs.length === 0 ? 'On vous prévient dès qu’une arrive.' : runsSub || 'Touchez pour les voir'}
             </AppText>
+          </View>
+          <ChevronRight size={20} color={colors.primary[700]} />
+        </AppPressable>
+      )}
+
+      {/* Tant qu'aucune vraie course n'est faite : s'entraîner */}
+      {!p.totalRuns && !p.activeRun && (
+        <AppPressable onPress={p.onOpenTraining} style={[styles.card, styles.onlineCard]} accessibilityLabel="Faire une course d’essai">
+          <GraduationCap size={20} color={colors.primary[700]} />
+          <View style={styles.flex}>
+            <AppText variant="bodyStrong">Faire une course d’essai</AppText>
+            <AppText variant="caption" color={colors.text.body}>Apprenez les étapes sans vraie commande.</AppText>
           </View>
           <ChevronRight size={20} color={colors.primary[700]} />
         </AppPressable>

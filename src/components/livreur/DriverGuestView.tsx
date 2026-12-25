@@ -82,7 +82,8 @@ export function DriverGuestView() {
 
       <View style={styles.ctas}>
         <Button title="Devenir livreur" variant="primary" size="lg" onPress={() => go('/auth/register')} fullWidth />
-        <Button title="J’ai déjà un compte" variant="outline" size="lg" onPress={() => go('/auth/login')} fullWidth />
+        <Button title="Essayer une course, sans compte" variant="outline" size="lg" onPress={() => go('/training')} fullWidth />
+        <Button title="J’ai déjà un compte" variant="ghost" size="lg" onPress={() => go('/auth/login')} fullWidth />
       </View>
 
       <Text style={styles.footnote}>
