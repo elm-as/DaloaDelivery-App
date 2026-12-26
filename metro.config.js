@@ -1,4 +1,5 @@
 const { getDefaultConfig } = require('expo/metro-config');
+const fs = require('fs');
 const path = require('path');
 let FileStore;
 try {
@@ -12,7 +13,11 @@ const monorepoRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-config.watchFolders = [monorepoRoot];
+// Sur les machines d'Expo, seul le dossier de l'app est envoyé : « ../.. » y désigne
+// le dossier personnel de la machine, que Metro ne doit surtout pas parcourir.
+if (fs.existsSync(path.join(monorepoRoot, 'pnpm-workspace.yaml'))) {
+  config.watchFolders = [monorepoRoot];
+}
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(monorepoRoot, 'node_modules'),
