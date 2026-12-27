@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { colors, showAlert } from '@daloa/ui';
 import { Haptics, withTimeout, GPS_TIMEOUT_MS } from '@daloa/utils';
@@ -18,7 +18,7 @@ export default function LivreurTabScreen() {
   const router = useRouter();
   const {
     driverProfile, isOnline, toggleOnlineStatus, isAuthenticated, driverLocation,
-    refreshDriverProfile, isLoading,
+    refreshDriverProfile, isLoading, isAdmin,
   } = useDriverAuth();
 
   const [locating, setLocating] = useState(false);
@@ -101,6 +101,9 @@ export default function LivreurTabScreen() {
       </SafeAreaView>
     );
   }
+
+  // Admin sans fiche livreur : cet accueil est celui d'un livreur, le sien est l'accueil public.
+  if (isAdmin && !driverProfile) return <Redirect href="/(tabs)" />;
 
   const curfew = isCurfewActive();
   const hasLocation = Boolean(driverLocation || driverProfile?.current_location);

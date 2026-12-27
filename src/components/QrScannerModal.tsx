@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   frame: {
     width: 240,
     height: 240,
-    borderRadius: 24,
+    borderRadius: 18,
     borderWidth: 2,
     backgroundColor: 'transparent',
     position: 'relative',
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 16,
+    borderRadius: 14,
     paddingVertical: 14,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',

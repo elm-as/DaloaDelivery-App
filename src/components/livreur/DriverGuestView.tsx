@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing[6],
     paddingHorizontal: spacing[4],
-    borderRadius: 24,
+    borderRadius: 18,
     backgroundColor: colors.primary[50],
     borderWidth: 1,
     borderColor: colors.primary[100],

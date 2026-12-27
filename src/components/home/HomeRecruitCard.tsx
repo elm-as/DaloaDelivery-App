@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   recruitBody: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: colors.text.body,
     marginBottom: spacing[3],
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   recruitPrimaryText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.extrabold,
     color: colors.text.inverse,
   },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   recruitSecondaryText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.extrabold,
     color: colors.text.DEFAULT,
   },

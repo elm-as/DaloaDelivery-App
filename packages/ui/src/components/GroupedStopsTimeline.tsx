@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg.subtle,
   },
   stopNumberText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.bold,
   },
   connectingLine: {

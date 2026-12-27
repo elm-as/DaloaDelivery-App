@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   instructions: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.status.warningDark,
     lineHeight: 17,
     fontFamily: typography.families.medium,

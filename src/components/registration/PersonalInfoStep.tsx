@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   payoutTitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.extrabold,
     color: colors.text.DEFAULT,
   },

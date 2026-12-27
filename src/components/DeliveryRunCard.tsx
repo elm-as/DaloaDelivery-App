@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     color: colors.grey[400],
-    fontSize: 10,
+    fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     fontFamily: typography.families.bold,

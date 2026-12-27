@@ -11,19 +11,17 @@ import { colors, useAccent, typography } from '@daloa/ui';
 import { useAvailableRunsBrief, useActiveDriverRun } from '@daloa/api';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
 
-/* Icône d'onglet avec pill de fond animée (miroir du BottomNavBar web DaloaDelivery).
+/* Icône d'onglet, légèrement agrandie quand l'onglet est ouvert (miroir du BottomNavBar web).
    Les couleurs viennent des tokens : l'accent est celui du web (#FF9800). */
 function DeliveryTabIcon({
   icon: Icon,
   color,
   focused,
-  pillColor,
   badgeCount = 0,
 }: {
   icon: any;
   color: string;
   focused: boolean;
-  pillColor: string;
   badgeCount?: number;
 }) {
   const progress = useSharedValue(focused ? 1 : 0);
@@ -32,20 +30,14 @@ function DeliveryTabIcon({
     progress.value = withSpring(focused ? 1 : 0, { stiffness: 400, damping: 25 });
   }, [focused, progress]);
 
-  const pillStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ scale: 0.6 + progress.value * 0.4 }],
-  }));
-
   const iconStyle = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + progress.value * 0.1 }],
   }));
 
   return (
     <View style={styles.iconWrapper}>
-      <Animated.View style={[styles.activePill, { backgroundColor: pillColor }, pillStyle]} />
       <Animated.View style={iconStyle}>
-        <Icon size={21} color={color} strokeWidth={focused ? 2.5 : 2} />
+        <Icon size={23} color={color} strokeWidth={focused ? 2.2 : 1.8} />
       </Animated.View>
       {badgeCount > 0 && (
         <View style={styles.badge}>
@@ -58,8 +50,9 @@ function DeliveryTabIcon({
 
 export default function DeliveryTabLayout() {
   const accent = useAccent();
-  const { isAuthenticated, driverProfile, isLoading } = useDriverAuth();
-  const isDriver = Boolean(driverProfile || (isAuthenticated && !isLoading));
+  const { isAuthenticated, driverProfile, isLoading, isAdmin } = useDriverAuth();
+  const isAdminOnly = isAdmin && !driverProfile;
+  const isDriver = Boolean(driverProfile || (isAuthenticated && !isLoading && !isAdminOnly));
 
   /* Nombre de courses à prendre : même requête (et même cache) que la cloche
      de l'en-tête, pour ne pas sonder la base deux fois. */
@@ -76,8 +69,8 @@ export default function DeliveryTabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: true,
-        tabBarActiveTintColor: accent.DEFAULT,
-        tabBarInactiveTintColor: colors.grey[400],
+        tabBarActiveTintColor: accent[700],
+        tabBarInactiveTintColor: colors.grey[500],
         tabBarStyle: {
           backgroundColor: colors.bg.surface,
           borderTopColor: colors.border.subtle,
@@ -85,15 +78,11 @@ export default function DeliveryTabLayout() {
           height: Platform.OS === 'ios' ? 84 : 58,
           paddingBottom: Platform.OS === 'ios' ? 24 : 4,
           paddingTop: 4,
-          shadowColor: colors.text.DEFAULT,
-          shadowOffset: { width: 0, height: -3 },
-          shadowOpacity: 0.05,
-          shadowRadius: 10,
-          elevation: 8,
+          elevation: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 10,
-          fontFamily: typography.families.bold,
+          fontSize: 11,
+          fontFamily: typography.families.medium,
           marginTop: 0,
         },
       }}
@@ -110,7 +99,6 @@ export default function DeliveryTabLayout() {
               icon={Home}
               color={color}
               focused={focused}
-              pillColor={accent[50]}
             />
           ),
         }}
@@ -125,7 +113,6 @@ export default function DeliveryTabLayout() {
               icon={Search}
               color={color}
               focused={focused}
-              pillColor={accent[50]}
             />
           ),
         }}
@@ -133,13 +120,13 @@ export default function DeliveryTabLayout() {
       <Tabs.Screen
         name="livreur"
         options={{
+          href: isAdminOnly ? null : undefined,
           title: isDriver ? 'Accueil' : 'Livreur',
           tabBarIcon: ({ color, focused }) => (
             <DeliveryTabIcon
               icon={isDriver ? Home : Truck}
               color={color}
               focused={focused}
-              pillColor={accent[50]}
               badgeCount={activeRunCount}
             />
           ),
@@ -151,7 +138,7 @@ export default function DeliveryTabLayout() {
           href: isDriver ? undefined : null,
           title: 'Courses',
           tabBarIcon: ({ color, focused }) => (
-            <DeliveryTabIcon icon={List} color={color} focused={focused} pillColor={accent[50]} badgeCount={availableCount} />
+            <DeliveryTabIcon icon={List} color={color} focused={focused} badgeCount={availableCount} />
           ),
         }}
       />
@@ -161,21 +148,20 @@ export default function DeliveryTabLayout() {
           href: isDriver ? undefined : null,
           title: 'Gains',
           tabBarIcon: ({ color, focused }) => (
-            <DeliveryTabIcon icon={Wallet} color={color} focused={focused} pillColor={accent[50]} />
+            <DeliveryTabIcon icon={Wallet} color={color} focused={focused} />
           ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          href: isDriver ? undefined : null,
+          href: isDriver || isAdminOnly ? undefined : null,
           title: 'Profil',
           tabBarIcon: ({ color, focused }) => (
             <DeliveryTabIcon
               icon={User}
               color={color}
               focused={focused}
-              pillColor={accent[50]}
             />
           ),
         }}
@@ -200,14 +186,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 24,
   },
-  activePill: {
-    position: 'absolute',
-    top: -2,
-    bottom: -2,
-    left: 2,
-    right: 2,
-    borderRadius: 10,
-  },
   badge: {
     position: 'absolute',
     top: -6,
@@ -224,7 +202,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: colors.text.inverse,
-    fontSize: 9,
+    fontSize: 10,
     fontFamily: typography.families.black,
     fontVariant: ['tabular-nums'],
   },

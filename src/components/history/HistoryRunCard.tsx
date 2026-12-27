@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   statusText: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: typography.families.extrabold,
   },
   routeRow: {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   routeLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.bold,
     color: colors.text.muted,
     width: 52,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   productTitle: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.medium,
     color: colors.text.body,
     flex: 1,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border.subtle,
   },
   gainLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.semibold,
     color: colors.text.muted,
   },

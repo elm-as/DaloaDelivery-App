@@ -7,8 +7,8 @@ import { colors, typography } from '../tokens';
  *
  * Pourquoi : on ne tape plus jamais `fontSize` / `fontFamily` / `color` à la main.
  * Chaque variante pointe vers l'échelle typographique (`typography.*`) et un token
- * couleur. On ne passe JAMAIS `fontWeight` en plus de la famille Inter pondérée
- * (Inter_700Bold…) : le double réglage provoque un faux-gras incohérent sur Android.
+ * couleur. On ne passe JAMAIS `fontWeight` en plus de la famille Figtree pondérée
+ * (Figtree_700Bold…) : le double réglage provoque un faux-gras incohérent sur Android.
  *
  * Usage :
  *   <AppText variant="h1">Titre</AppText>
@@ -96,7 +96,7 @@ const VARIANTS: Record<TextVariant, VariantSpec> = {
     lineHeight: typography.lineHeights.sm,
     family: typography.families.bold,
     color: colors.text.DEFAULT,
-    letterSpacing: 0.1,
+    letterSpacing: 0,
   },
   overline: {
     size: typography.sizes.xs,

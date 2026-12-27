@@ -20,7 +20,7 @@ import { loginStyles as styles } from '../../src/components/auth/loginStyles';
 export default function DriverLoginScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { login, isAuthenticated, driverProfile, isAdmin } = useDriverAuth();
+  const { login, isAuthenticated, profile, driverProfile, isAdmin } = useDriverAuth();
 
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -30,7 +30,8 @@ export default function DriverLoginScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   React.useEffect(() => {
-    if (isAuthenticated) {
+    // Attendre le profil : avant, on ne sait pas encore si c'est un admin ou un livreur.
+    if (isAuthenticated && (profile || driverProfile)) {
       if (driverProfile) {
         router.replace('/(tabs)/livreur' as any);
       } else if (isAdmin) {
@@ -39,7 +40,7 @@ export default function DriverLoginScreen() {
         router.replace('/auth/register' as any);
       }
     }
-  }, [isAuthenticated, driverProfile, isAdmin, router]);
+  }, [isAuthenticated, profile, driverProfile, isAdmin, router]);
 
   const handleLogin = async () => {
     if (!emailOrPhone.trim()) {

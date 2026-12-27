@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
     lineHeight: 28,
   },
   unauthHeroSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.primary[100],
     textAlign: 'center',
     marginTop: 6,
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
     color: colors.text.DEFAULT,
   },
   perkDesc: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.text.muted,
     marginTop: 2,
     lineHeight: 16,
@@ -135,12 +135,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navTitle: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontFamily: typography.families.bold,
     color: colors.text.DEFAULT,
   },
   navSub: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.text.muted,
     marginTop: 1,
   },
@@ -160,7 +160,7 @@ export const styles = StyleSheet.create({
     color: '#C2410C',
   },
   missingProfileSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: '#9A3412',
     lineHeight: 18,
   },
@@ -180,12 +180,12 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   adminBannerTitle: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontFamily: typography.families.extrabold,
     color: '#1E40AF',
   },
   adminBannerSub: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.status.info,
     marginTop: 1,
   },
@@ -202,12 +202,12 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   payoutWarningTitle: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontFamily: typography.families.extrabold,
     color: '#92400E',
   },
   payoutWarningSub: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.status.warningDark,
     marginTop: 2,
     lineHeight: 16,
@@ -222,7 +222,7 @@ export const styles = StyleSheet.create({
   },
   payoutWarningBtnText: {
     color: colors.text.inverse,
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.extrabold,
   },
   curfewCard: {
@@ -238,12 +238,12 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   curfewTitle: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontFamily: typography.families.extrabold,
     color: colors.primary[700],
   },
   curfewSub: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.text.muted,
     marginTop: 2,
     lineHeight: 16,
@@ -280,7 +280,7 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   earningsLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.extrabold,
     color: colors.text.muted,
     textTransform: 'uppercase',
@@ -355,7 +355,7 @@ export const styles = StyleSheet.create({
     lineHeight: 17,
   },
   statCaption: {
-    fontSize: 9,
+    fontSize: 10,
     fontFamily: typography.families.extrabold,
     color: colors.text.muted,
     textTransform: 'uppercase',

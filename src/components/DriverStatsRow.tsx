@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   kpiLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.semibold,
     marginBottom: 2,
   },

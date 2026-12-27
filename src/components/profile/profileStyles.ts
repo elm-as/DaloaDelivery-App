@@ -116,7 +116,7 @@ export const profileStyles = StyleSheet.create({
     lineHeight: 23,
   },
   statLabel: {
-    fontSize: 9.5,
+    fontSize: 10,
     fontFamily: typography.families.extrabold,
     color: colors.text.muted,
     textTransform: 'uppercase',
@@ -124,6 +124,7 @@ export const profileStyles = StyleSheet.create({
     marginTop: 5,
   },
   emailCard: {
+    marginHorizontal: spacing[4],
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],

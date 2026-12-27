@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Search, ChevronRight, User, MapPin } from 'lucide-react-native';
-import { colors, radii, spacing, typography } from '@daloa/ui';
+import { Search, ChevronRight, ShieldCheck, User, MapPin } from 'lucide-react-native';
+import { colors, radii, spacing, typography, AppPressable, AppText } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 import { supabase } from '@daloa/api';
 import { DeliveryTopBar } from '../../src/components/DeliveryTopBar';
@@ -83,18 +83,16 @@ export default function HomeScreen() {
   const handleProfilePress = () => {
     Haptics.lightImpact();
     if (isAuthenticated) {
-      router.push('/(tabs)/livreur');
+      router.push((isAdmin ? '/(tabs)/profile' : '/(tabs)/livreur') as any);
     } else {
       router.push('/auth/login' as any);
     }
   };
 
-  // Un livreur (ou un admin) connecté n'a pas d'accueil public : il est renvoyé vers sa console
+  // Un livreur connecté a son propre accueil. Un admin sans fiche livreur garde l'accueil
+  // public : le renvoyer vers la console le bloquait dedans, sans sortie possible.
   if (isAuthenticated && driverProfile) {
     return <Redirect href="/(tabs)/livreur" />;
-  }
-  if (isAuthenticated && isAdmin) {
-    return <Redirect href={'/admin' as any} />;
   }
 
   return (
@@ -156,6 +154,14 @@ export default function HomeScreen() {
             <Text style={styles.searchPlaceholder}>Rechercher un livreur, un quartier à Daloa...</Text>
           </TouchableOpacity>
         </View>
+
+        {isAuthenticated && isAdmin && (
+          <AppPressable onPress={() => router.push('/admin' as any)} style={adminStyles.card} accessibilityLabel="Vérifier les livreurs">
+            <ShieldCheck size={20} color={colors.primary[700]} />
+            <AppText variant="bodyStrong" style={adminStyles.label}>Vérifier les livreurs</AppText>
+            <ChevronRight size={18} color={colors.text.muted} />
+          </AppPressable>
+        )}
 
         <HomeTransportCategories onSelectCategory={handleCategorySelect} />
 
@@ -225,3 +231,20 @@ export default function HomeScreen() {
     </SafeAreaView>
   );
 }
+
+const adminStyles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    minHeight: 52,
+    marginHorizontal: spacing[4],
+    marginTop: spacing[3],
+    paddingHorizontal: spacing[4],
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
+    backgroundColor: colors.bg.surface,
+  },
+  label: { flex: 1 },
+});

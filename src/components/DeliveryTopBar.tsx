@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   },
   unreadBadgeText: {
     color: colors.text.inverse,
-    fontSize: 9,
+    fontSize: 10,
     fontFamily: typography.families.black,
     fontVariant: ['tabular-nums'],
   },

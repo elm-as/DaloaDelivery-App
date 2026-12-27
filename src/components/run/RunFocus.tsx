@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   segmentNow: { backgroundColor: colors.primary.DEFAULT },
   card: { backgroundColor: colors.bg.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border.DEFAULT, padding: spacing[4], gap: spacing[2], marginBottom: spacing[3] },
   title: { fontSize: 24, lineHeight: 30, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT },
-  cash: { marginTop: spacing[1], padding: spacing[4], borderRadius: 16, backgroundColor: colors.primary[50], borderWidth: 1, borderColor: colors.primary[100], gap: 2 },
+  cash: { marginTop: spacing[1], padding: spacing[4], borderRadius: 14, backgroundColor: colors.primary[50], borderWidth: 1, borderColor: colors.primary[100], gap: 2 },
   cashAmount: { fontSize: 34, lineHeight: 40, fontFamily: typography.families.black, color: colors.text.DEFAULT, fontVariant: ['tabular-nums'] },
   actions: { flexDirection: 'row', gap: spacing[2], marginTop: spacing[1] },
   action: {

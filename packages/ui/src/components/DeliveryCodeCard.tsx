@@ -104,7 +104,7 @@ export const DeliveryCodeCard: React.FC<DeliveryCodeCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: 18,
     borderWidth: 1.5,
     padding: 16,
   },
@@ -122,12 +122,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heading: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontFamily: typography.families.black,
     letterSpacing: -0.2,
   },
   subheading: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.medium,
     color: colors.grey[600],
     lineHeight: 16,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   scanHintText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.extrabold,
   },
   pinRow: {
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pinLabel: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: typography.families.bold,
     color: colors.grey[500],
     textTransform: 'uppercase',

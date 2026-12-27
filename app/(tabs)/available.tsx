@@ -376,5 +376,5 @@ const styles = StyleSheet.create({
   offlineSub: { fontSize: 13, color: colors.grey[600], textAlign: 'center', marginTop: 6, lineHeight: 18, maxWidth: 260 },
   emptyBox: { alignItems: 'center', justifyContent: 'center', padding: 40, marginTop: 40 },
   emptyTitle: { fontSize: 16, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT, marginTop: 12 },
-  emptySub: { fontSize: 12.5, color: colors.grey[500], textAlign: 'center', marginTop: 4, maxWidth: 250, lineHeight: 17 },
+  emptySub: { fontSize: 13, color: colors.grey[500], textAlign: 'center', marginTop: 4, maxWidth: 250, lineHeight: 17 },
 });

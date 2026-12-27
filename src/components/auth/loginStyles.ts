@@ -45,7 +45,7 @@ export const loginStyles = StyleSheet.create({
     marginBottom: spacing[1],
   },
   subtitle: {
-    fontSize: 13.5,
+    fontSize: 14,
     fontFamily: typography.families.normal,
     color: colors.text.muted,
     lineHeight: 18,

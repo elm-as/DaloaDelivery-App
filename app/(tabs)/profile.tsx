@@ -31,6 +31,7 @@ export default function DriverProfileScreen() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [deliveredCount, setDeliveredCount] = useState(0);
 
+  const adminOnly = isAdmin && !driverProfile;
   const isVerified = Boolean(driverProfile?.is_verified);
   const zonesCount = driverProfile?.coverage_zones?.length || 0;
 
@@ -90,13 +91,22 @@ export default function DriverProfileScreen() {
   return (
     <View style={styles.container}>
       {/* 1. Hero Header Dégradé avec Avatar & Badges */}
-      <ProfileHeroHeader
-        driverProfile={driverProfile}
-        user={user}
-        topInset={insets.top}
-      />
+      {adminOnly ? (
+        <View style={{ paddingTop: insets.top + spacing[4], paddingHorizontal: spacing[4], paddingBottom: spacing[2] }}>
+          <AppText variant="h2">Compte administrateur</AppText>
+        </View>
+      ) : (
+        <ProfileHeroHeader
+          driverProfile={driverProfile}
+          user={user}
+          topInset={insets.top}
+        />
+      )}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {/* Un admin sans fiche livreur n'a ni note, ni dossier, ni versements. */}
+        {!adminOnly && (
+        <>
         {/* 1 bis. Note · Livraisons · Quartiers — compteurs tabular-nums */}
         <ProfileStatsRow
           rating={driverProfile?.rating}
@@ -176,6 +186,8 @@ export default function DriverProfileScreen() {
 
         {/* 3. Section Opérations & Règlements */}
         <ProfileOperationsSection />
+        </>
+        )}
 
         {/* 4. Section Assistance & Légal */}
         <ProfileLegalSection />
@@ -187,11 +199,11 @@ export default function DriverProfileScreen() {
               haptic="light"
               onPress={() => router.push('/admin' as any)}
               style={styles.adminBanner}
-              accessibilityLabel="Console Administration"
+              accessibilityLabel="Vérifier les livreurs"
             >
               <Shield size={18} color={colors.secondary.DEFAULT} />
               <AppText variant="bodyStrong" color={colors.secondary.DEFAULT} style={styles.flex1}>
-                Console Administration DaloaDelivery
+                Vérifier les livreurs
               </AppText>
               <ChevronRight size={18} color={colors.secondary.DEFAULT} />
             </AppPressable>
@@ -232,7 +244,7 @@ export default function DriverProfileScreen() {
                 Supprimer mon compte
               </AppText>
               <AppText variant="caption" color={colors.text.muted}>
-                Efface définitivement votre fiche livreur et vos données
+                {adminOnly ? 'Efface définitivement votre compte et vos données' : 'Efface définitivement votre fiche livreur et vos données'}
               </AppText>
             </View>
             <ChevronRight size={18} color={colors.text.subtle} />
@@ -244,11 +256,11 @@ export default function DriverProfileScreen() {
           haptic="medium"
           onPress={() => setShowLogoutDialog(true)}
           style={styles.logoutBtn}
-          accessibilityLabel="Déconnexion du compte livreur"
+          accessibilityLabel="Se déconnecter"
         >
           <LogOut size={16} color={colors.status.error} />
           <AppText variant="label" color={colors.status.error}>
-            Déconnexion du compte livreur
+            Se déconnecter
           </AppText>
         </AppPressable>
       </ScrollView>
@@ -257,8 +269,8 @@ export default function DriverProfileScreen() {
       <ConfirmDialog
         visible={showLogoutDialog}
         type="danger"
-        title="Déconnexion Livreur"
-        message="Voulez-vous vraiment vous déconnecter de votre console DaloaDelivery ?"
+        title="Se déconnecter ?"
+        message="Vous devrez vous reconnecter pour revenir sur votre compte."
         confirmText="Déconnexion"
         cancelText="Annuler"
         isLoading={isLoggingOut}

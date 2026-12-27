@@ -129,7 +129,7 @@ export function FestiveGreetingCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: '#FFE0B2',
     backgroundColor: '#FFF8EE',

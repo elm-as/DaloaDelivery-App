@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   originalPriceText: {
     textDecorationLine: 'line-through',
     fontVariant: ['tabular-nums'],
-    fontSize: 10.5,
+    fontSize: 11,
     flexShrink: 1,
   },
   title: {
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     height: 36, // Strictement 2 lignes fixes
     overflow: 'hidden',
-    fontSize: 12.5,
+    fontSize: 13,
   },
   metaRow: {
     flexDirection: 'row',

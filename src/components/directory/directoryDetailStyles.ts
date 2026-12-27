@@ -154,7 +154,7 @@ export const directoryDetailStyles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.extrabold,
     color: colors.text.subtle,
     letterSpacing: 0.5,
@@ -201,7 +201,7 @@ export const directoryDetailStyles = StyleSheet.create({
     backgroundColor: colors.primary[50],
   },
   zoneChipText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.bold,
     color: colors.primary[700],
   },

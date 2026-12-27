@@ -39,7 +39,7 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: colors.status.success,
   },
   expressText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.black,
     color: colors.text.inverse,
     letterSpacing: 0.6,
@@ -62,7 +62,7 @@ export const homeStyles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   heroSubtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.medium,
     color: 'rgba(255, 255, 255, 0.9)',
     marginTop: 6,
@@ -98,7 +98,7 @@ export const homeStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   searchPlaceholder: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.medium,
     color: colors.text.subtle,
     flex: 1,

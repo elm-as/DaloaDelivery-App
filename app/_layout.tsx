@@ -10,15 +10,12 @@ import NetInfo from '@react-native-community/netinfo';
 import { supabase } from '@daloa/api';
 import { DriverAuthProvider } from '../src/context/DriverAuthContext';
 import { colors, ThemeProvider, AlertHost } from '@daloa/ui';
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-  Inter_900Black,
-  useFonts,
-} from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
+// Import graisse par graisse : passer par l'index du paquet embarquerait toutes les polices.
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 
 import { useDeliveryPushNotifications } from '../src/hooks/useDeliveryPushNotifications';
 import { AppGate } from '../src/components/system/AppGate';
@@ -75,12 +72,10 @@ const queryClient = new QueryClient({
 
 export default function DeliveryRootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    Inter_800ExtraBold,
-    Inter_900Black,
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
   });
 
   useEffect(() => {

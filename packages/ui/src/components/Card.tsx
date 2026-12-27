@@ -34,21 +34,11 @@ export const Card: React.FC<CardProps> = ({
         return {
           backgroundColor: colors.bg.surface,
           borderColor: colors.primary.DEFAULT,
-          shadowColor: colors.primary.DEFAULT,
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.2,
-          shadowRadius: 8,
-          elevation: 4,
         };
       case 'glowDelivery':
         return {
           backgroundColor: colors.bg.surface,
           borderColor: colors.secondary.DEFAULT,
-          shadowColor: colors.secondary.DEFAULT,
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.2,
-          shadowRadius: 8,
-          elevation: 4,
         };
       case 'glass':
         return {

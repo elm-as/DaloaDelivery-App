@@ -60,6 +60,9 @@ export default function AdminScreen() {
     else if (!authLoading) setLoading(false);
   }, [authLoading, isAdmin, load]);
 
+  // Ouvert directement à la connexion, il n'y a rien derrière cet écran : on va à l'accueil.
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)' as any));
+
   const setVerification = async (driver: DriverRow, approved: boolean, reason?: string) => {
     setActing(driver.id);
     try {
@@ -130,7 +133,7 @@ export default function AdminScreen() {
         style={[styles.hero, { paddingTop: insets.top + spacing[2] }]}
       >
         <View style={styles.heroRow}>
-          <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
+          <AppPressable onPress={leave} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
             <ArrowLeft size={18} color={colors.text.inverse} />
           </AppPressable>
           <View style={styles.flex}>
@@ -247,13 +250,13 @@ const styles = StyleSheet.create({
   hero: {
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[10],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   backBtn: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: radii.full,
     backgroundColor: 'rgba(0,0,0,0.18)',
     alignItems: 'center',

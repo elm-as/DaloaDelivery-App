@@ -16,10 +16,10 @@ export const radii = {
   none: 0,
   sm: 6,
   md: 10,
-  lg: 14,
-  xl: 18,
-  '2xl': 24,
-  '3xl': 32,
+  lg: 12,
+  xl: 14,
+  '2xl': 18,
+  '3xl': 24,
   full: 9999,
 };
 

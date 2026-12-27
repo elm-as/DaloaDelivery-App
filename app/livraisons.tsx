@@ -1,16 +1,5 @@
-import { colors } from '@daloa/ui';
-import { useEffect } from 'react';
-import { useRouter } from 'expo-router';
-import { View, ActivityIndicator } from 'react-native';
+import { Redirect } from 'expo-router';
 
 export default function DeepLinkLivraisons() {
-  const router = useRouter();
-  useEffect(() => {
-    router.replace('/(tabs)/history' as any);
-  }, [router]);
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.surface }}>
-      <ActivityIndicator color={colors.primary.DEFAULT} />
-    </View>
-  );
+  return <Redirect href={'/(tabs)/history' as any} />;
 }

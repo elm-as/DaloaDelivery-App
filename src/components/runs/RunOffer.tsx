@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   card: {
     backgroundColor: colors.bg.surface,
-    borderRadius: 18,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border.DEFAULT,
     padding: spacing[4],

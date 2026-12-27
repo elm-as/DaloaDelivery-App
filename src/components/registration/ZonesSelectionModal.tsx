@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 13, color: colors.text.DEFAULT },
   counterText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontFamily: typography.families.bold,
     color: colors.text.muted,
     marginHorizontal: spacing[4],

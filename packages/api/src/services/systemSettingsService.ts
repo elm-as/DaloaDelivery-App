@@ -92,7 +92,7 @@ export const DEFAULT_PHASE_CONFIG: PhaseConfig = {
   enable_boost: true,
   enable_bump: true,
   enable_seller_badge: false,
-  default_payment_method: 'cod',
+  default_payment_method: 'online',
   seller_fee_override: 0,
 };
 
@@ -140,7 +140,7 @@ export const systemSettingsService = {
           enable_boost: true,
           enable_bump: true,
           enable_seller_badge: true,
-          default_payment_method: 'cod',
+          default_payment_method: 'online',
           seller_fee_override: 0,
         }
       : {

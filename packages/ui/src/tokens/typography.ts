@@ -1,19 +1,21 @@
 export const typography = {
+  // Figtree : plus étroite et plus douce qu'Inter. Quatre graisses, pas plus :
+  // quand tout est très gras, plus rien ne ressort.
   families: {
-    normal: 'Inter_400Regular',
-    medium: 'Inter_500Medium',
-    semibold: 'Inter_600SemiBold',
-    bold: 'Inter_700Bold',
-    extrabold: 'Inter_800ExtraBold',
-    black: 'Inter_900Black',
+    normal: 'Figtree_400Regular',
+    medium: 'Figtree_500Medium',
+    semibold: 'Figtree_600SemiBold',
+    bold: 'Figtree_600SemiBold',
+    extrabold: 'Figtree_700Bold',
+    black: 'Figtree_700Bold',
   },
   sizes: {
     xs: 12,
-    sm: 14,
+    sm: 15,
     base: 16,
     lg: 18,
     xl: 20,
-    '2xl': 24,
+    '2xl': 22,
     '3xl': 28,
     '4xl': 34,
   },
@@ -28,11 +30,11 @@ export const typography = {
   lineHeights: {
     xs: 16,
     sm: 20,
-    base: 24,
-    lg: 26,
+    base: 22,
+    lg: 24,
     xl: 28,
-    '2xl': 32,
-    '3xl': 36,
+    '2xl': 28,
+    '3xl': 34,
     '4xl': 42,
   },
 };

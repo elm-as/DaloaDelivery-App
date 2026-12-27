@@ -98,28 +98,13 @@ export const Button: React.FC<ButtonProps> = ({
       case 'market':
       case 'primary':
         base.backgroundColor = colors.primary.DEFAULT;
-        base.shadowColor = colors.primary.DEFAULT;
-        base.shadowOffset = { width: 0, height: 4 };
-        base.shadowOpacity = 0.28;
-        base.shadowRadius = 8;
-        base.elevation = 4;
         break;
       case 'secondary':
       case 'delivery':
         base.backgroundColor = colors.secondary.DEFAULT;
-        base.shadowColor = colors.secondary.DEFAULT;
-        base.shadowOffset = { width: 0, height: 4 };
-        base.shadowOpacity = 0.25;
-        base.shadowRadius = 8;
-        base.elevation = 4;
         break;
       case 'whatsapp':
         base.backgroundColor = colors.whatsapp;
-        base.shadowColor = colors.whatsapp;
-        base.shadowOffset = { width: 0, height: 3 };
-        base.shadowOpacity = 0.25;
-        base.shadowRadius = 6;
-        base.elevation = 3;
         break;
       case 'soft':
         base.backgroundColor = colors.primary[50];
@@ -194,7 +179,7 @@ export const Button: React.FC<ButtonProps> = ({
               {
                 color: getTextColor(),
                 fontSize: size === 'sm' ? typography.sizes.xs : size === 'lg' ? typography.sizes.base : typography.sizes.sm,
-                fontFamily: variant === 'ghost' ? typography.families.semibold : typography.families.extrabold,
+                fontFamily: variant === 'ghost' ? typography.families.medium : typography.families.semibold,
                 marginLeft: leftIcon ? spacing[2] : 0,
                 marginRight: rightIcon ? spacing[2] : 0,
               },
@@ -212,6 +197,6 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   text: {
-    letterSpacing: 0.1,
+    letterSpacing: 0,
   },
 });

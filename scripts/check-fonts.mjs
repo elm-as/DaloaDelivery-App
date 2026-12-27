@@ -2,13 +2,13 @@
 /**
  * Garde-fou typographique.
  *
- * Sur Android, `fontWeight` ne selectionne pas une variante Inter : la famille
+ * Sur Android, `fontWeight` ne selectionne pas une variante Figtree : la famille
  * par defaut n'a pas les graisses chargees, le moteur retombe sur la police
  * systeme. Et cumuler `fontFamily` + `fontWeight` est pire encore — Android
  * choisit alors une graisse au hasard dans la famille.
  *
  * La regle du projet (voir packages/ui/src/components/AppText.tsx) est donc :
- * la famille Inter ponderee, seule. Ce script echoue si un `fontWeight`
+ * la famille Figtree ponderee, seule. Ce script echoue si un `fontWeight`
  * reapparait, ou si une famille de police est ecrite en dur.
  *
  * Lance par `npm run typecheck`. Pour verifier seul : `node scripts/check-fonts.mjs`
@@ -106,7 +106,7 @@ if (problems.length > 0) {
   for (const p of problems) console.error('  ' + p);
   console.error(
     '\nDeux regles :' +
-      '\n\n1. La police est Inter, chargee en six variantes dans app/_layout.tsx.' +
+      '\n\n1. La police est Figtree, chargee en quatre variantes dans app/_layout.tsx.' +
       '\n   On choisit la graisse par la famille, jamais par fontWeight :' +
       '\n   400 normal · 500 medium · 600 semibold · 700 bold · 800 extrabold · 900 black' +
       '\n   Exemple :  fontFamily: typography.families.extrabold' +
@@ -117,4 +117,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log('Garde-fous : OK — police Inter respectee, aucun Alert.alert direct.');
+console.log('Garde-fous : OK, police Figtree respectee, aucun Alert.alert direct.');

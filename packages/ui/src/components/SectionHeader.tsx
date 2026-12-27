@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   actionText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.bold,
     color: colors.primary[600],
   },

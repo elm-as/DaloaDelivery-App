@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: typography.families.extrabold,
     letterSpacing: -0.1,
   },
