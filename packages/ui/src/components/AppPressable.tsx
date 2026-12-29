@@ -74,6 +74,8 @@ export const AppPressable: React.FC<AppPressableProps> = ({
   pressedScale = 0,
   hitSlop = 8,
   onPress,
+  // Annoncé « bouton » par les lecteurs d'écran, sauf rôle précis donné par l'écran.
+  accessibilityRole = onPress ? 'button' : undefined,
   disabled,
   children,
   ...rest
@@ -89,6 +91,7 @@ export const AppPressable: React.FC<AppPressableProps> = ({
       android_ripple={{ color: rippleColor, borderless: rippleBorderless }}
       hitSlop={hitSlop}
       disabled={disabled}
+      accessibilityRole={accessibilityRole}
       onPress={handlePress}
       style={({ pressed }) => [
         style,

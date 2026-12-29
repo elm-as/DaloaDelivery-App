@@ -14,3 +14,4 @@ export * from './search';
 export * from './share/shareHelper';
 export * from './reliability';
 export * from './boostNavigation';
+export * from './keepSame';

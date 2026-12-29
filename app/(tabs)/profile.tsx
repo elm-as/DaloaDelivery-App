@@ -269,6 +269,7 @@ export default function DriverProfileScreen() {
       <ConfirmDialog
         visible={showLogoutDialog}
         type="danger"
+        icon={LogOut}
         title="Se déconnecter ?"
         message="Vous devrez vous reconnecter pour revenir sur votre compte."
         confirmText="Déconnexion"

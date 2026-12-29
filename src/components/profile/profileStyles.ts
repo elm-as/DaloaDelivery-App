@@ -116,7 +116,7 @@ export const profileStyles = StyleSheet.create({
     lineHeight: 23,
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.extrabold,
     color: colors.text.muted,
     textTransform: 'uppercase',

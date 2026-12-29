@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: colors.text.inverse,
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.black,
     fontVariant: ['tabular-nums'],
   },

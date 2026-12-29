@@ -70,7 +70,7 @@ export const DeliveryRunCard: React.FC<DeliveryRunCardProps> = ({
       {run.productTitle && (
         <View style={styles.productRow}>
           <Text style={styles.productText} numberOfLines={1}>
-            📦 Colis : {run.productTitle}
+            Colis : {run.productTitle}
           </Text>
         </View>
       )}

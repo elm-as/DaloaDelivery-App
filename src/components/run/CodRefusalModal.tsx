@@ -58,6 +58,7 @@ export const CodRefusalModal: React.FC<Props> = ({
             const isSelected = selectedReason === r.id;
             return (
               <TouchableOpacity
+                hitSlop={4}
                 key={r.id}
                 onPress={() => setSelectedReason(r.id)}
                 style={[styles.reasonCard, isSelected && styles.reasonCardSelected]}

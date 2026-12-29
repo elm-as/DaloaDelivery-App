@@ -152,7 +152,7 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
         {/* Badges superposés à gauche */}
         <View style={styles.badgesOverlay}>
           {hasDiscount ? (
-            <View style={[styles.badge, { backgroundColor: colors.status.error }]}>
+            <View style={[styles.badge, { backgroundColor: colors.status.errorDark }]}>
               <AppText variant="overline" color={colors.text.inverse}>
                 -{discountPercent}%
               </AppText>

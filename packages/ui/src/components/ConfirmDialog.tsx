@@ -6,7 +6,7 @@ import {
   TouchableWithoutFeedback,
   ActivityIndicator,
 } from 'react-native';
-import { AlertTriangle, LogOut, CheckCircle2, Info } from 'lucide-react-native';
+import { AlertTriangle, CheckCircle2, Info, type LucideIcon } from 'lucide-react-native';
 import { colors, radii, spacing } from '../tokens';
 import { AppText } from './AppText';
 import { AppPressable } from './AppPressable';
@@ -19,8 +19,11 @@ export interface ConfirmDialogProps {
   title: string;
   message: string;
   type?: ConfirmDialogType;
+  /** Icône à la place de celle du type (ex. sortie pour la déconnexion). */
+  icon?: LucideIcon;
   confirmText?: string;
-  cancelText?: string;
+  /** null : simple message, un seul bouton. */
+  cancelText?: string | null;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
@@ -28,7 +31,7 @@ export interface ConfirmDialogProps {
 
 const TYPE_CONFIG = {
   danger: {
-    icon: LogOut,
+    icon: AlertTriangle,
     iconColor: colors.status.error,
     badgeBg: '#FEF2F2',
     badgeBorder: '#FEE2E2',
@@ -66,6 +69,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   title,
   message,
   type = 'danger',
+  icon,
   confirmText = 'Confirmer',
   cancelText = 'Annuler',
   onConfirm,
@@ -73,7 +77,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   isLoading = false,
 }) => {
   const config = TYPE_CONFIG[type] || TYPE_CONFIG.danger;
-  const IconComponent = config.icon;
+  const IconComponent = icon ?? config.icon;
 
   const handleConfirmPress = () => {
     if (isLoading) return;
@@ -118,17 +122,19 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
               {/* Boutons d'actions */}
               <View style={styles.buttonRow}>
-                <AppPressable
-                  haptic="light"
-                  onPress={handleCancelPress}
-                  disabled={isLoading}
-                  style={styles.cancelBtn}
-                  accessibilityLabel={cancelText}
-                >
-                  <AppText variant="label" color={colors.text.body}>
-                    {cancelText}
-                  </AppText>
-                </AppPressable>
+                {cancelText !== null && (
+                  <AppPressable
+                    haptic="light"
+                    onPress={handleCancelPress}
+                    disabled={isLoading}
+                    style={styles.cancelBtn}
+                    accessibilityLabel={cancelText}
+                  >
+                    <AppText variant="label" color={colors.text.body}>
+                      {cancelText}
+                    </AppText>
+                  </AppPressable>
+                )}
 
                 <AppPressable
                   haptic="medium"

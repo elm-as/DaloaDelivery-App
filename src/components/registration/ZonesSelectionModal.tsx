@@ -40,7 +40,7 @@ export const ZonesSelectionModal: React.FC<Props> = ({
             <MapPin size={20} color={colors.primary.DEFAULT} />
             <Text style={styles.headerTitle}>Zones de livraison à Daloa</Text>
           </View>
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+          <TouchableOpacity accessibilityLabel="Fermer" hitSlop={5} onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
             <X size={20} color={colors.text.muted} />
           </TouchableOpacity>
         </View>
@@ -56,7 +56,7 @@ export const ZonesSelectionModal: React.FC<Props> = ({
             placeholderTextColor={colors.text.subtle}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity accessibilityLabel="Effacer la recherche" onPress={() => setSearch('')}>
               <X size={16} color={colors.text.subtle} />
             </TouchableOpacity>
           )}
@@ -73,6 +73,7 @@ export const ZonesSelectionModal: React.FC<Props> = ({
               const isSelected = selectedZones.includes(zone);
               return (
                 <TouchableOpacity
+                  hitSlop={5}
                   key={zone}
                   onPress={() => onToggleZone(zone)}
                   style={[styles.zonePill, isSelected && styles.zonePillSelected]}

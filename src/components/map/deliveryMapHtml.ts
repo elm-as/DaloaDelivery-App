@@ -83,7 +83,7 @@ export function buildDeliveryMapHtml(
 <body>
 <div id="map"></div>
 <button id="layers" type="button">&#128752; Satellite</button>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="document.write('<p style=&quot;padding:24px;text-align:center;font:15px sans-serif;color:#4b5563&quot;>Carte indisponible. Vérifiez votre connexion.</p>')"></script>
 <script>
 (function () {
   var D = ${payload};

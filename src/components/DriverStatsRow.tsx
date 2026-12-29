@@ -24,6 +24,7 @@ export const DriverStatsRow: React.FC<DriverStatsRowProps> = ({
   return (
     <View style={styles.container}>
       <AppPressable
+        hitSlop={12}
         haptic="light"
         onPress={onPressEarnings}
         style={[styles.kpiCard, styles.earningsCard]}

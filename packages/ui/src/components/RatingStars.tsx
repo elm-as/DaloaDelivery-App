@@ -36,11 +36,11 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={styles.starsRow}>
+      <View style={styles.starsRow} accessible={!interactive} accessibilityLabel={interactive ? undefined : hasReviews ? `Note ${Number(currentRating).toFixed(1).replace('.', ',')} sur 5` : 'Pas encore de note'}>
         {[1, 2, 3, 4, 5].map((starIndex) => {
           const isFilled = starIndex <= Math.round(currentRating);
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel={`${starIndex} étoile${starIndex > 1 ? 's' : ''}`}
               key={starIndex}
               disabled={!interactive}
               onPress={() => handleStarPress(starIndex)}

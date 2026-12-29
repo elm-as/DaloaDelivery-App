@@ -1,12 +1,12 @@
 /**
- * Formate un prix en FCFA avec séparateurs de milliers
- * Ex: 15000 -> "15 000 FCFA"
+ * Formate un montant en francs CFA, écriture unique du site et de l'app.
+ * Ex: 15000 -> "15 000 F" (espaces insécables)
  */
 export function formatFCFA(amount: number | null | undefined): string {
-  if (amount == null || isNaN(amount)) return '0 FCFA';
+  if (amount == null || isNaN(amount)) return '0\u00A0F';
   const rounded = Math.round(amount);
-  const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${formatted} FCFA`;
+  const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  return `${formatted}\u00A0F`;
 }
 
 /**
@@ -133,4 +133,13 @@ export function formatDisplayPhone(phone?: string | null): string {
     return cleaned.replace(/(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5');
   }
   return phone;
+}
+
+/** Les codes de remise et de livraison font toujours 6 chiffres (générés par la base). */
+export const OTP_LENGTH = 6;
+
+/** Code à 6 chiffres lisible à voix haute : « 48 21 93 ». */
+export function formatOtp(code?: string | null): string {
+  const digits = String(code ?? '').replace(/\D/g, '');
+  return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
 }

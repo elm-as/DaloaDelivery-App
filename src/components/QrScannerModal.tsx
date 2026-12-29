@@ -89,6 +89,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
             Autorisez la caméra pour scanner le QR code du {isPickup ? 'vendeur' : 'client'}.
           </Text>
           <TouchableOpacity
+            hitSlop={4}
             style={[styles.permBtn, { backgroundColor: accent }]}
             onPress={requestPermission}
             activeOpacity={0.85}
@@ -143,7 +144,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
       <View style={styles.root}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={handleClose} style={styles.closeBtn} activeOpacity={0.7}>
+          <TouchableOpacity accessibilityLabel="Fermer" hitSlop={4} onPress={handleClose} style={styles.closeBtn} activeOpacity={0.7}>
             <X size={22} color={colors.text.inverse} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>

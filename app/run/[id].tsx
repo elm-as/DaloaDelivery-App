@@ -3,7 +3,7 @@ import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AlertTriangle, Navigation, Phone, UserX } from 'lucide-react-native';
-import { colors, showAlert, GroupedStopsTimeline } from '@daloa/ui';
+import { colors, showAlert, Button, EmptyState, GroupedStopsTimeline } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { deliveryService, antiLapinService, groupedDeliveryService } from '@daloa/api';
 import { CodRefusalReason, GroupedPickupStop } from '@daloa/types';
@@ -22,12 +22,6 @@ import { makePhoneCall, openExternalGps } from '../../src/utils/navigationHelper
 import { driverLocationTracker } from '../../src/services/driverLocationTracker';
 import { useDeliveryRun } from '../../src/hooks/useDeliveryRun';
 import { runStyles as styles } from '../../src/components/run/runStyles';
-import { isFestiveSeason, festiveGreeting } from '../../src/lib/season';
-
-/** Pendant les fêtes (15 décembre au 6 janvier), un mot de l'équipe après une livraison. */
-function festiveNote(): string {
-  return isFestiveSeason() ? `\n\n${festiveGreeting()} et merci pour votre travail 🎄` : '';
-}
 
 export default function DeliveryRunExecutionScreen() {
   const { id: assignmentId } = useLocalSearchParams<{ id: string }>();
@@ -217,7 +211,7 @@ export default function DeliveryRunExecutionScreen() {
         Haptics.success();
         setIsOtpModalOpen(false);
         await fetchRunData();
-        showAlert('Ramassage validé ! 🎉', 'En route vers le destinataire.');
+        showAlert('Ramassage validé !', 'En route vers le destinataire.');
       } else {
         const dropoffCoords =
           order?.delivery_lat != null && order?.delivery_lng != null
@@ -236,7 +230,7 @@ export default function DeliveryRunExecutionScreen() {
         setIsOtpModalOpen(false);
         setRefusal(null);
         await fetchRunData();
-        showAlert('Livraison réussie ! 🚀', `Félicitations ! Vos gains ont été crédités sur votre solde.${showReturns(result.returns)}${festiveNote()}`, [
+        showAlert('Livraison réussie !', `Félicitations ! Vos gains ont été crédités sur votre solde.${showReturns(result.returns)}`, [
           { text: 'Voir mes courses', onPress: () => router.replace('/(tabs)/livreur') },
         ]);
       }
@@ -293,7 +287,7 @@ export default function DeliveryRunExecutionScreen() {
               await fetchRunData();
               showAlert(
                 'Livraison validée',
-                `L'encaissement de ${formatFCFA(amount)} est enregistré. Remettez à chaque vendeur sa part selon votre accord.${showReturns(result.returns)}${festiveNote()}`,
+                `L'encaissement de ${formatFCFA(amount)} est enregistré. Remettez à chaque vendeur sa part selon votre accord.${showReturns(result.returns)}`,
                 [{ text: 'Voir mes courses', onPress: () => router.replace('/(tabs)/livreur') }]
               );
             } catch (err: any) {
@@ -328,7 +322,24 @@ export default function DeliveryRunExecutionScreen() {
     }
   };
 
-  if (loading || !assignment || !order) {
+  // Réseau coupé : on propose de réessayer. Une fois la course affichée, une simple
+  // actualisation ne la cache plus.
+  if (!loading && (!assignment || !order)) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <EmptyState
+          title="Course non chargée"
+          description="Vérifiez votre connexion, puis réessayez."
+          actionTitle="Réessayer"
+          actionVariant="delivery"
+          onActionPress={() => void fetchRunData()}
+        />
+        <Button title="Retour" variant="ghost" onPress={() => router.replace('/(tabs)/livreur')} />
+      </SafeAreaView>
+    );
+  }
+
+  if (!assignment || !order) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary.DEFAULT} />

@@ -93,7 +93,7 @@ export default function VerificationScreen() {
 
       Haptics.success();
       showAlert(
-        'Documents reçus ! 🎉',
+        'Documents reçus !',
         'Votre dossier de vérification a été transmis à l’équipe DaloaDelivery. Validation sous 24h.',
         [{ text: 'Super', onPress: () => router.back() }]
       );

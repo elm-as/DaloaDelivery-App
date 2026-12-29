@@ -124,7 +124,7 @@ export const ServiceInfoStep: React.FC<Props> = ({
         <TextInput
           value={pricingDescription}
           onChangeText={setPricingDescription}
-          placeholder="Ex: 500 FCFA dans le quartier, 1000 FCFA hors-zone..."
+          placeholder="Ex: 500 F dans le quartier, 1 000 F plus loin..."
           placeholderTextColor={colors.text.subtle}
           multiline
           numberOfLines={2}

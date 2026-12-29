@@ -355,7 +355,7 @@ export const styles = StyleSheet.create({
     lineHeight: 17,
   },
   statCaption: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.extrabold,
     color: colors.text.muted,
     textTransform: 'uppercase',

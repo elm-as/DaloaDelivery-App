@@ -148,6 +148,7 @@ export function PartialRefusalSheet({
         <View style={styles.chips}>
           {REFUSAL_REASONS.map((r) => (
             <TouchableOpacity
+              hitSlop={4}
               key={r}
               onPress={() => setReason(r)}
               activeOpacity={0.8}

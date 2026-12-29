@@ -141,13 +141,15 @@ export default function DriverAffiliationsScreen() {
 
                 {isPending && (
                   <View style={styles.actionsRow}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityLabel="Accepter l’invitation"
+                      hitSlop={5}
                       onPress={() => handleRespond(aff.id, 'active')}
                       style={[styles.actionBtn, styles.acceptBtn]}
                     >
                       <Check size={16} color={colors.text.inverse} />
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityLabel="Refuser l’invitation"
+                      hitSlop={5}
                       onPress={() => handleRespond(aff.id, 'rejected')}
                       style={[styles.actionBtn, styles.rejectBtn]}
                     >

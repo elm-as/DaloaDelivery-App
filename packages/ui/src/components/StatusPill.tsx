@@ -73,7 +73,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({ status, label, size = 'm
         return {
           bg: colors.status.infoLight,
           text: colors.status.infoDark,
-          defaultLabel: 'Paiement securise',
+          defaultLabel: 'Paiement sécurisé',
           dotColor: colors.status.info,
         };
       case 'pending_seller_confirmation':

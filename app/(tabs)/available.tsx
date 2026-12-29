@@ -139,7 +139,7 @@ export default function AvailableRunsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={handleBack} style={styles.backBtn} activeOpacity={0.7}>
+          <TouchableOpacity accessibilityLabel="Retour" hitSlop={4} onPress={handleBack} style={styles.backBtn} activeOpacity={0.7}>
             <ArrowLeft size={22} color={colors.text.DEFAULT} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Courses Disponibles</Text>
@@ -182,6 +182,7 @@ export default function AvailableRunsScreen() {
         {isOnline && !isCurfewActive() && runList.length > 0 && (
           <View style={styles.segmented}>
             <TouchableOpacity
+              hitSlop={4}
               onPress={() => { Haptics.selection(); setView('liste'); }}
               style={[styles.segItem, view === 'liste' && styles.segItemOn]}
               accessibilityLabel="Voir la liste"
@@ -189,6 +190,7 @@ export default function AvailableRunsScreen() {
               <List size={16} color={view === 'liste' ? colors.primary[700] : colors.text.muted} />
             </TouchableOpacity>
             <TouchableOpacity
+              hitSlop={4}
               onPress={() => { Haptics.selection(); setView('carte'); }}
               style={[styles.segItem, view === 'carte' && styles.segItemOn]}
               accessibilityLabel="Voir la carte"

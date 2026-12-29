@@ -111,7 +111,7 @@ export default function AnnuaireScreen() {
               returnKeyType="search"
             />
             {search.length > 0 && (
-              <TouchableOpacity onPress={() => setSearch('')} hitSlop={6}>
+              <TouchableOpacity accessibilityLabel="Effacer la recherche" onPress={() => setSearch('')} hitSlop={6}>
                 <X size={16} color={colors.text.subtle} />
               </TouchableOpacity>
             )}

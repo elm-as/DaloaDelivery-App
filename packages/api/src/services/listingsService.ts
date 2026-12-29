@@ -256,7 +256,8 @@ export const listingsService = {
       .eq('id', listingId);
 
     if (error) throw error;
-    return this.getListingById(listingId);
+    // Déjà enregistré : une relecture ratée (réseau faible) ne doit pas passer pour un échec.
+    return this.getListingById(listingId).catch(() => ({ id: listingId, ...listingContentFields(input) }) as unknown as ListingFull);
   },
 
   /**
@@ -278,7 +279,9 @@ export const listingsService = {
 
     if (error) throw error;
 
-    return this.getListingById(listing.id);
+    // L'annonce est en ligne : si la relecture échoue (réseau faible), l'annoncer comme
+    // un échec ferait publier l'article deux fois.
+    return this.getListingById(listing.id).catch(() => listing as unknown as ListingFull);
   },
 
   /**

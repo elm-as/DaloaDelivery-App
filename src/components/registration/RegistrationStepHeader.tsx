@@ -28,6 +28,7 @@ export const RegistrationStepHeader: React.FC<Props> = ({
     >
       <View style={styles.topRow}>
         <TouchableOpacity
+          hitSlop={4}
           onPress={onBack}
           style={styles.backBtn}
           accessibilityLabel="Retour"

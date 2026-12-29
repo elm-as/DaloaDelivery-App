@@ -68,6 +68,7 @@ export const RunPickupDeadlineBanner: React.FC<RunPickupDeadlineBannerProps> = (
       </View>
 
       <TouchableOpacity
+        hitSlop={5}
         onPress={onReleasePress}
         disabled={releasing}
         activeOpacity={0.8}

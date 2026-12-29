@@ -135,7 +135,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
         />
 
         {onScan && (
-          <TouchableOpacity onPress={onScan} style={styles.scanLink} activeOpacity={0.8}>
+          <TouchableOpacity hitSlop={4} onPress={onScan} style={styles.scanLink} activeOpacity={0.8}>
             <Text style={styles.scanLinkText}>Scanner le QR à la place</Text>
           </TouchableOpacity>
         )}
@@ -151,13 +151,14 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
               </View>
               <Text style={styles.photoDoneSub}>Prête pour validation</Text>
             </View>
-            <TouchableOpacity onPress={handleTakePhoto} style={styles.retakeBtn} activeOpacity={0.8}>
+            <TouchableOpacity hitSlop={7} onPress={handleTakePhoto} style={styles.retakeBtn} activeOpacity={0.8}>
               <Camera size={14} color={colors.grey[700]} />
               <Text style={styles.retakeText}>Refaire</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <TouchableOpacity
+            hitSlop={4}
             onPress={handleTakePhoto}
             activeOpacity={0.85}
             style={styles.cameraRow}

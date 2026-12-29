@@ -48,7 +48,8 @@ export const Input: React.FC<InputProps> = ({
       >
         {leftIcon && <View style={styles.leftIconContainer}>{leftIcon}</View>}
         <TextInput
-          placeholderTextColor={colors.grey[400]}
+          accessibilityLabel={label}
+          placeholderTextColor={colors.grey[500]}
           secureTextEntry={isPassword && !showPassword}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
@@ -60,6 +61,9 @@ export const Input: React.FC<InputProps> = ({
             activeOpacity={0.7}
             onPress={() => setShowPassword(!showPassword)}
             style={styles.rightIconContainer}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
           >
             <Text style={styles.showHideText}>{showPassword ? 'Masquer' : 'Voir'}</Text>
           </TouchableOpacity>

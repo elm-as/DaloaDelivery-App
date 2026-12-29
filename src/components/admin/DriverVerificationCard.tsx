@@ -53,6 +53,7 @@ export const DriverVerificationCard: React.FC<Props> = ({
 
       {d.cni_url ? (
         <TouchableOpacity
+          hitSlop={4}
           style={styles.docLink}
           onPress={() => Linking.openURL(d.cni_url as string)}
         >
@@ -65,6 +66,7 @@ export const DriverVerificationCard: React.FC<Props> = ({
 
       {d.licence_url ? (
         <TouchableOpacity
+          hitSlop={4}
           style={styles.docLink}
           onPress={() => Linking.openURL(d.licence_url as string)}
         >
@@ -84,6 +86,7 @@ export const DriverVerificationCard: React.FC<Props> = ({
           <Text style={styles.rejectLabel}>Motif du refus</Text>
           {REJECTION_REASONS.map((r) => (
             <TouchableOpacity
+              hitSlop={5}
               key={r}
               onPress={() => onSetRejectReason(r)}
               style={[styles.reasonChip, rejectReason === r && styles.reasonChipOn]}

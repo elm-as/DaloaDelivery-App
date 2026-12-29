@@ -93,7 +93,8 @@ export const DEFAULT_PHASE_CONFIG: PhaseConfig = {
   enable_bump: true,
   enable_seller_badge: false,
   default_payment_method: 'online',
-  seller_fee_override: 0,
+  // Réglages illisibles : on annonce le taux normal, jamais une commission gratuite.
+  seller_fee_override: null,
 };
 
 export const systemSettingsService = {

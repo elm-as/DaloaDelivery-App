@@ -26,8 +26,8 @@ export interface ProBadgeProps {
  * Dimensions des badges selon les tailles standards.
  */
 const SIZES = {
-  xs: { height: 18, padH: 7, gap: 3.5, font: 9, iconSize: 12, dotSize: 15 },
-  sm: { height: 22, padH: 8.5, gap: 4, font: 10.5, iconSize: 14, dotSize: 18 },
+  xs: { height: 18, padH: 7, gap: 3.5, font: 11, iconSize: 12, dotSize: 15 },
+  sm: { height: 22, padH: 8.5, gap: 4, font: 11, iconSize: 14, dotSize: 18 },
   md: { height: 26, padH: 10.5, gap: 5, font: 11.5, iconSize: 16, dotSize: 22 },
 } as const;
 

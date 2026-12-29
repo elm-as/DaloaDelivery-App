@@ -10,7 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { ArrowLeft, MoreVertical, Bell, X, Shield, FileText, HelpCircle, Zap } from 'lucide-react-native';
 import { colors, radii, spacing, AppText, typography } from '@daloa/ui';
-import { Haptics } from '@daloa/utils';
+import { formatFCFA, Haptics } from '@daloa/utils';
 import { useAvailableRunsBrief } from '@daloa/api';
 import { useDriverAuth } from '../context/DriverAuthContext';
 
@@ -55,6 +55,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
       <View style={styles.leftGroup}>
         {showBack && (
           <TouchableOpacity
+            hitSlop={4}
             onPress={handleBack}
             style={styles.iconCircle}
             accessibilityLabel="Retour"
@@ -85,6 +86,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
 
       <View style={styles.rightGroup}>
         <TouchableOpacity
+          hitSlop={4}
           onPress={() => {
             Haptics.lightImpact();
             setShowMenu(true);
@@ -96,6 +98,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
         </TouchableOpacity>
 
         <TouchableOpacity
+          hitSlop={4}
           onPress={() => {
             Haptics.lightImpact();
             setShowNotifs(true);
@@ -130,12 +133,13 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
               <AppText variant="subtitle" color={colors.text.DEFAULT}>
                 Options DaloaDelivery
               </AppText>
-              <TouchableOpacity onPress={() => setShowMenu(false)} hitSlop={8}>
+              <TouchableOpacity accessibilityLabel="Fermer le menu" onPress={() => setShowMenu(false)} hitSlop={8}>
                 <X size={18} color={colors.text.muted} />
               </TouchableOpacity>
             </View>
 
             <TouchableOpacity
+              hitSlop={4}
               style={styles.menuItem}
               onPress={() => {
                 setShowMenu(false);
@@ -149,6 +153,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              hitSlop={4}
               style={styles.menuItem}
               onPress={() => {
                 setShowMenu(false);
@@ -162,6 +167,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              hitSlop={4}
               style={styles.menuItem}
               onPress={() => {
                 setShowMenu(false);
@@ -189,7 +195,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
               <AppText variant="subtitle" color={colors.text.DEFAULT}>
                 Notifications
               </AppText>
-              <TouchableOpacity onPress={() => setShowNotifs(false)} hitSlop={8}>
+              <TouchableOpacity accessibilityLabel="Fermer les notifications" onPress={() => setShowNotifs(false)} hitSlop={8}>
                 <X size={18} color={colors.text.muted} />
               </TouchableOpacity>
             </View>
@@ -232,6 +238,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
               <>
                 {availableRuns.map((run) => (
                   <TouchableOpacity
+                    hitSlop={7}
                     key={run.assignmentId}
                     style={styles.notifItem}
                     activeOpacity={0.8}
@@ -243,7 +250,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
                     <View style={[styles.notifDot, { backgroundColor: colors.primary.DEFAULT }]} />
                     <View style={{ flex: 1 }}>
                       <AppText variant="caption" color={colors.text.DEFAULT} style={{ fontFamily: typography.families.bold }}>
-                        Course à prendre · {run.deliveryPrice} FCFA
+                        Course à prendre · {formatFCFA(run.deliveryPrice)}
                       </AppText>
                       <AppText variant="caption" color={colors.text.muted} style={{ marginTop: 2 }} numberOfLines={1}>
                         {run.pickupLocation} → {run.dropoffLocation}
@@ -253,6 +260,7 @@ export const DeliveryTopBar: React.FC<DeliveryTopBarProps> = ({
                 ))}
 
                 <TouchableOpacity
+                  hitSlop={5}
                   style={styles.notifCta}
                   activeOpacity={0.85}
                   onPress={() => {
@@ -345,7 +353,7 @@ const styles = StyleSheet.create({
   },
   unreadBadgeText: {
     color: colors.text.inverse,
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: typography.families.black,
     fontVariant: ['tabular-nums'],
   },

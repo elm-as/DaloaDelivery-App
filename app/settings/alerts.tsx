@@ -75,7 +75,7 @@ export default function DriverAlertSettingsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
-        <AppPressable onPress={() => router.back()} style={styles.backBtn}>
+        <AppPressable accessibilityLabel="Retour" onPress={() => router.back()} style={styles.backBtn}>
           <ChevronLeft size={22} color={colors.text.DEFAULT} />
         </AppPressable>
         <AppText variant="h2" color={colors.text.DEFAULT} style={styles.headerTitle}>
@@ -117,6 +117,7 @@ export default function DriverAlertSettingsScreen() {
               </AppText>
             </View>
             <Switch
+              accessibilityLabel="Sonnerie"
               value={prefs.soundEnabled}
               onValueChange={(val) => handleToggle('soundEnabled', val)}
               trackColor={{ false: colors.bg.subtle, true: colors.primary.DEFAULT }}
@@ -145,6 +146,7 @@ export default function DriverAlertSettingsScreen() {
               </AppText>
             </View>
             <Switch
+              accessibilityLabel="Annonce vocale"
               value={prefs.speechEnabled}
               onValueChange={(val) => handleToggle('speechEnabled', val)}
               trackColor={{ false: colors.bg.subtle, true: colors.primary.DEFAULT }}
@@ -165,6 +167,7 @@ export default function DriverAlertSettingsScreen() {
               </AppText>
             </View>
             <Switch
+              accessibilityLabel="Vibration"
               value={prefs.vibrationEnabled}
               onValueChange={(val) => handleToggle('vibrationEnabled', val)}
               trackColor={{ false: colors.bg.subtle, true: colors.primary.DEFAULT }}

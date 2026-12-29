@@ -33,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
           <ChevronLeft size={22} color={colors.text.DEFAULT} />
         </AppPressable>
       ) : (
-        <View style={{ width: 36 }} />
+        <View style={{ width: 44 }} />
       )}
 
       <View style={styles.titleContainer}>
@@ -48,7 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
 
       <View style={styles.rightContainer}>
-        {rightAction || <View style={{ width: 36 }} />}
+        {rightAction || <View style={{ width: 44 }} />}
       </View>
     </View>
   );
@@ -66,8 +66,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border.subtle,
   },
   backBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radii.md,
     backgroundColor: colors.bg.subtle,
     alignItems: 'center',
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   rightContainer: {
-    minWidth: 36,
+    minWidth: 44,
     alignItems: 'flex-end',
     justifyContent: 'center',
   },

@@ -15,6 +15,7 @@ export function HomeRecruitCard() {
       </Text>
       <View style={styles.recruitActions}>
         <TouchableOpacity
+          hitSlop={4}
           activeOpacity={0.88}
           onPress={() => router.push('/devenir-livreur' as any)}
           style={styles.recruitPrimaryBtn}
@@ -22,6 +23,7 @@ export function HomeRecruitCard() {
           <Text style={styles.recruitPrimaryText}>Devenir livreur</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          hitSlop={4}
           activeOpacity={0.88}
           onPress={() => router.push('/auth/login' as any)}
           style={styles.recruitSecondaryBtn}

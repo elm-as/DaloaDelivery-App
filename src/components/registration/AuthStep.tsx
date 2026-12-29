@@ -40,6 +40,7 @@ export const AuthStep: React.FC<Props> = ({
 
       {/* Bouton Google OAuth */}
       <TouchableOpacity
+        hitSlop={12}
         onPress={onGoogleAuth}
         disabled={isGoogleLoading}
         style={styles.googleBtn}
@@ -81,9 +82,11 @@ export const AuthStep: React.FC<Props> = ({
           leftIcon={<Lock size={16} color={colors.text.subtle} />}
         />
         <TouchableOpacity
+          hitSlop={9}
           onPress={() => setShowPassword(!showPassword)}
           style={styles.eyeBtn}
-          accessibilityLabel="Afficher/Masquer le mot de passe"
+          accessibilityRole="button"
+          accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
         >
           {showPassword ? <EyeOff size={18} color={colors.text.subtle} /> : <Eye size={18} color={colors.text.subtle} />}
         </TouchableOpacity>
@@ -102,6 +105,7 @@ export const AuthStep: React.FC<Props> = ({
 
       {onGoToLogin && (
         <TouchableOpacity
+          hitSlop={7}
           onPress={onGoToLogin}
           style={styles.loginHintBtn}
           activeOpacity={0.7}

@@ -115,6 +115,7 @@ export default function PayoutSetupScreen() {
 
             return (
               <TouchableOpacity
+                hitSlop={4}
                 key={net.id}
                 onPress={() => {
                   Haptics.selection();

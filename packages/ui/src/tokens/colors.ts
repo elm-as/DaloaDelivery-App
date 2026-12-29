@@ -132,7 +132,7 @@ export const colors = {
     sports: { bg: '#ECFDF5', text: '#059669', border: '#A7F3D0' },
     books: { bg: '#ECFEFF', text: '#0891B2', border: '#A5F3FC' },
     food: { bg: '#FFF7ED', text: '#EA580C', border: '#FFEDD5' },
-    beauty: { bg: '#FDF4FF', text: '#C026D3', border: '#F5D0FE' },
+    beauty: { bg: '#FDF2F8', text: '#BE185D', border: '#FBCFE8' },
   },
 
   // Compatibilité rétroactive

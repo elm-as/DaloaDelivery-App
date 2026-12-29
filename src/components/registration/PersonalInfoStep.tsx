@@ -44,7 +44,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
 
       {/* Zone Photo de profil */}
       <View style={styles.photoContainer}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Choisir ma photo de profil"
           onPress={onPickPhoto}
           style={styles.avatarWrapper}
           activeOpacity={0.8}
@@ -97,6 +97,7 @@ export const PersonalInfoStep: React.FC<Props> = ({
             const isSelected = payoutNetwork === net.id;
             return (
               <TouchableOpacity
+                hitSlop={6}
                 key={net.id}
                 onPress={() => setPayoutNetwork(net.id)}
                 style={[

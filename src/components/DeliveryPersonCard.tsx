@@ -78,6 +78,7 @@ export const DeliveryPersonCard: React.FC<DeliveryPersonCardProps> = ({
 
   return (
     <TouchableOpacity
+      hitSlop={12}
       activeOpacity={0.92}
       onPress={handleOpenDetail}
       style={styles.card}
@@ -149,6 +150,7 @@ export const DeliveryPersonCard: React.FC<DeliveryPersonCardProps> = ({
         <View style={styles.actionButtons}>
           {cleanPhone ? (
             <TouchableOpacity
+              hitSlop={4}
               activeOpacity={0.8}
               onPress={handleWhatsApp}
               style={styles.whatsappBtn}
@@ -161,6 +163,7 @@ export const DeliveryPersonCard: React.FC<DeliveryPersonCardProps> = ({
           ) : null}
 
           <TouchableOpacity
+            hitSlop={4}
             activeOpacity={0.8}
             onPress={handleOpenDetail}
             style={styles.chevronBtn}

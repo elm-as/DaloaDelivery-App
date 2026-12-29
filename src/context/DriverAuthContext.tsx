@@ -3,7 +3,7 @@ import { UserProfile, DeliveryPersonRow, LoginInput, RegisterInput, Coordinates 
 import { authService, deliveryService, supabase, notificationsService } from '@daloa/api';
 import * as Location from 'expo-location';
 import { DALOA_CENTER } from '@daloa/config';
-import { isLocationInDaloa, SecureStorageAdapter } from '@daloa/utils';
+import { isLocationInDaloa, SecureStorageAdapter, keepSame } from '@daloa/utils';
 import '../lib/location-polyfill';
 
 const CACHED_USER_PROFILE_KEY = 'daloa_cached_user_profile';
@@ -69,7 +69,7 @@ export const DriverAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       // 2. Synchronisation de la session auprès de Supabase
       const sessionData = await authService.getCurrentSession();
-      setUser(sessionData.user);
+      setUser((prev: any) => keepSame(prev, sessionData.user));
       if (sessionData.profile) {
         setProfile(sessionData.profile);
         void SecureStorageAdapter.setItem(CACHED_USER_PROFILE_KEY, JSON.stringify(sessionData.profile));
@@ -168,7 +168,7 @@ export const DriverAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     // sous peine de deadlocker la machine d'état Supabase au réveil de l'app.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event: any, session: any) => {
       if (session?.user) {
-        setUser(session.user);
+        setUser((prev: any) => keepSame(prev, session.user));
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setProfile(null);
@@ -199,12 +199,12 @@ export const DriverAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
         if (isMounted) {
           if (p) {
-            setProfile(p as any);
+            setProfile((prev: any) => keepSame(prev, p as any));
             void SecureStorageAdapter.setItem(CACHED_USER_PROFILE_KEY, JSON.stringify(p));
           }
           const driverRow = dp as DeliveryPersonRow | null;
           if (driverRow) {
-            setDriverProfile(driverRow);
+            setDriverProfile((prev) => keepSame(prev, driverRow));
             setIsOnline(Boolean(driverRow.is_available));
             void SecureStorageAdapter.setItem(CACHED_DRIVER_PROFILE_KEY, JSON.stringify(driverRow));
           }
@@ -246,7 +246,7 @@ export const DriverAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         .maybeSingle();
       const driverRow = dp as DeliveryPersonRow | null;
       if (driverRow) {
-        setDriverProfile(driverRow);
+        setDriverProfile((prev) => keepSame(prev, driverRow));
         setIsOnline(Boolean(driverRow.is_available));
         void SecureStorageAdapter.setItem(CACHED_DRIVER_PROFILE_KEY, JSON.stringify(driverRow));
       }
@@ -288,7 +288,7 @@ export const DriverAuthProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         .eq('user_id', user.id)
         .maybeSingle();
       const driverRow = dp as DeliveryPersonRow | null;
-      setDriverProfile(driverRow);
+      setDriverProfile((prev) => keepSame(prev, driverRow));
       setIsOnline(Boolean(driverRow?.is_available));
     }
   };

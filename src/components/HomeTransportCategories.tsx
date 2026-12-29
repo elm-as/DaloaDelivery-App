@@ -32,6 +32,7 @@ export const HomeTransportCategories: React.FC<HomeTransportCategoriesProps> = (
 
           return (
             <AppPressable
+              hitSlop={12}
               key={cat.id}
               haptic="selection"
               onPress={() => onSelectCategory(cat.id)}
