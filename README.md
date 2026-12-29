@@ -1,52 +1,79 @@
-# 🛵 DaloaDelivery - Application Mobile Livreurs Android
+# DaloaDelivery (app)
 
-Application mobile native Android pour les livreurs partenaires et la flotte logistique de **DaloaDelivery** (https://delivery.daloamarket.com) à Daloa, Côte d'Ivoire.
+L’app des livreurs de Daloa. Android (`com.daloamarket.delivery`) et iOS.
 
----
+<p>
+  <img src="docs/captures/courses.webp" alt="Courses disponibles" width="220">
+  <img src="docs/captures/course.webp" alt="Une course" width="220">
+  <img src="docs/captures/gains.webp" alt="Gains" width="220">
+  <img src="docs/captures/essai.webp" alt="Course d’essai" width="220">
+</p>
 
-## 🚀 Fonctionnalités Clés
+Captures faites avec des données de démonstration : noms, boutiques et prix sont inventés.
 
-- **Disponibilité & Statut En Ligne** : Switch instantané avec suivi GPS de positionnement en arrière-plan.
-- **Flux des Courses Disponibles** : Affichage en direct des courses dans Daloa avec quartier départ/arrivée, distance kilométrique et gain net livreur.
-- **Double Protocole OTP + Photo de Contrôle** :
-  - *Ramassage Vendeur* : Saisie du code secret `pickup_otp` + Photo du paquet + Contrôle GPS ($\le 100\,\text{m}$).
-  - *Livraison Acheteur* : Saisie du code secret `delivery_otp` + Photo de remise + Contrôle GPS ($\le 100\,\text{m}$).
-- **Portefeuille & Payouts Express** : Crédit instantané du gain net (90%) et retraits Mobile Money vers Wave, Orange Money, MTN MoMo, Moov Money.
-- **Vérification CNI & KYC** : Prise de vue recto/verso de la pièce d'identité et selfie portrait.
-- **Annuaire des Confrères** : Liste publique des livreurs de Daloa avec contacts et véhicules.
+## Ce que fait l'app
 
----
+- **Courses** : en ligne ou non d'un geste, gain net affiché avant d'accepter, courses groupées et colis express.
+- **Remise sûre** : code à 6 chiffres, photo et position à moins de 100 m, au ramassage comme à la livraison.
+- **Gains** : solde, historique, retrait sur Mobile Money.
+- **Course d'essai** : tout le parcours avec un vendeur et un client inventés, sans compte ni serveur (écran `/training`).
+- **Dossier** : pièce d'identité et selfie avant la première course.
 
-## 🛠️ Stack Technique
 
-- **Framework** : React Native avec Expo SDK & Expo Router v4
-- **Langage** : TypeScript
-- **State Management** : Zustand & TanStack React Query v5
-- **Backend & Temps Réel** : Supabase
-- **Géolocalisation** : Expo Location
-- **Sécurité** : Expo SecureStore (`SecureStorageAdapter`)
-- **Design System** : `@daloa/ui` avec thème Electric Cyan & Slate Navy
+## Technique
 
----
+React Native 0.81, Expo SDK 54, Expo Router 6, TypeScript, React Query 5. Données et comptes sur Supabase. La session est gardée dans le stockage chiffré du téléphone.
 
-## 📦 Installation & Démarrage
-
-```bash
-# Installer les dépendances
-npm install # ou pnpm install
-
-# Lancer le serveur de développement Expo
-npx expo start
+```
+app         un fichier par écran (l'adresse suit le nom du fichier)
+src         composants, contextes et services de l'app
+packages    code partagé entre les apps : tarifs, calculs, API, composants
 ```
 
----
+`packages` est une copie du dossier du même nom dans le dépôt de travail. Un correctif partagé doit être reporté dans les autres apps.
 
-## 🤖 Compilation Android (APK & AAB)
+## Lancer en local
+
+Node.js 20 ou plus et pnpm.
 
 ```bash
-# Générer l'APK direct
-eas build --profile preview --platform android
-
-# Générer le bundle Google Play Store
-eas build --profile production --platform android
+pnpm install
+npx expo start           # puis « a » pour Android, « i » pour iOS
 ```
+
+Créer un fichier `.env` :
+
+```
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_ANON_KEY=
+EXPO_PUBLIC_PAYMENT_API_URL=https://api.daloamarket.com
+```
+
+Ces valeurs sont lisibles dans l'app installée : uniquement des clés publiques.
+
+## Vérifier et compiler
+
+```bash
+npx tsc --noEmit
+eas build --profile preview --platform android      # APK de test
+eas build --profile production --platform android   # Play Store
+eas build --profile production --platform ios       # App Store
+```
+
+## Les autres projets
+
+| Projet | Rôle |
+|---|---|
+| [DaloaMarket-v2](https://github.com/elm-as/DaloaMarket-v2) | Site DaloaMarket et migrations de la base |
+| [DaloaMarket-App](https://github.com/elm-as/DaloaMarket-App) | App DaloaMarket (iOS et Android) |
+| [DaloaDelivery](https://github.com/elm-as/DaloaDelivery) | Site des livreurs |
+| [DaloaDelivery-App](https://github.com/elm-as/DaloaDelivery-App) | App des livreurs (iOS et Android) |
+| [DaloaFood](https://github.com/elm-as/DaloaFood) et [DaloaFood-App](https://github.com/elm-as/DaloaFood-App) | Repas des restos et maquis |
+| [DaloaPay](https://github.com/elm-as/DaloaPay) | Serveur de paiement et de notifications |
+
+Tous partagent la même base Supabase.
+
+## Licence
+
+Projet propriétaire d'ElmasCore. Tous droits réservés, 2025-2026.
+Aucune copie, distribution ou réutilisation sans accord écrit.
