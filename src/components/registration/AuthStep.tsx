@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
-import { colors, radii, spacing, Input, typography } from '@daloa/ui';
-import { GoogleIcon } from '../GoogleIcon';
+import { colors, spacing, Input, typography } from '@daloa/ui';
+import { SocialLogin } from '../auth/SocialLogin';
 
 interface Props {
   email: string;
@@ -13,8 +13,8 @@ interface Props {
   setConfirmPassword: (val: string) => void;
   showPassword: boolean;
   setShowPassword: (val: boolean) => void;
-  onGoogleAuth: () => void;
-  isGoogleLoading: boolean;
+  onSocialSignedIn: () => Promise<void>;
+  onSocialError: (message: string | null) => void;
   onGoToLogin?: () => void;
 }
 
@@ -27,43 +27,21 @@ export const AuthStep: React.FC<Props> = ({
   setConfirmPassword,
   showPassword,
   setShowPassword,
-  onGoogleAuth,
-  isGoogleLoading,
+  onSocialSignedIn,
+  onSocialError,
   onGoToLogin,
 }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.stepTitle}>Créer vos accès livreur</Text>
       <Text style={styles.stepSubtitle}>
-        Ces identifiants vous permettront de vous connecter à votre console.
+        Le même compte sert aussi sur DaloaMarket.
       </Text>
 
-      {/* Bouton Google OAuth */}
-      <TouchableOpacity
-        hitSlop={12}
-        onPress={onGoogleAuth}
-        disabled={isGoogleLoading}
-        style={styles.googleBtn}
-        activeOpacity={0.85}
-      >
-        {isGoogleLoading ? (
-          <ActivityIndicator size="small" color={colors.grey[600]} />
-        ) : (
-          <GoogleIcon size={20} />
-        )}
-        <Text style={styles.googleBtnText}>
-          {isGoogleLoading ? 'Connexion Google…' : 'Continuer avec Google'}
-        </Text>
-      </TouchableOpacity>
-
-      <View style={styles.dividerRow}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>ou avec votre e-mail</Text>
-        <View style={styles.dividerLine} />
-      </View>
+      <SocialLogin onSignedIn={onSocialSignedIn} onError={onSocialError} />
 
       <Input
-        label="Adresse Email *"
+        label="Adresse e-mail *"
         placeholder="votre@email.com"
         value={email}
         onChangeText={setEmail}
@@ -124,32 +102,6 @@ const styles = StyleSheet.create({
   container: { gap: spacing[3] },
   stepTitle: { fontSize: 16, fontFamily: typography.families.black, color: colors.text.DEFAULT },
   stepSubtitle: { fontSize: 12, color: colors.text.muted, marginTop: -4, marginBottom: 6 },
-  googleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    borderRadius: radii.xl,
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  googleBtnText: { fontSize: 13, fontFamily: typography.families.bold, color: colors.text.body },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 4,
-    gap: 10,
-  },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border.DEFAULT },
-  dividerText: { fontSize: 11, fontFamily: typography.families.semibold, color: colors.text.subtle },
   passwordWrapper: { position: 'relative' },
   eyeBtn: {
     position: 'absolute',
@@ -168,7 +120,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   loginHintLink: {
-    color: colors.primary.DEFAULT,
+    color: colors.primary[700],
     fontFamily: typography.families.bold,
   },
 });

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Text, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AlertCircle } from 'lucide-react-native';
@@ -9,7 +9,7 @@ import { Haptics, formatUserErrorMessage } from '@daloa/utils';
 import { normalizePayoutNetwork } from '@daloa/config';
 import { supabase, deliveryPersonService, rpcOutcome } from '@daloa/api';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
-import { signInWithGoogle } from '../../src/lib/googleAuth';
+import { getAppleName } from '../../src/lib/appleAuth';
 import { RegistrationStepHeader } from '../../src/components/registration/RegistrationStepHeader';
 import { AuthStep } from '../../src/components/registration/AuthStep';
 import { PersonalInfoStep } from '../../src/components/registration/PersonalInfoStep';
@@ -35,7 +35,6 @@ export default function DriverRegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -72,6 +71,8 @@ export default function DriverRegisterScreen() {
             setFullName(uRow.full_name);
           } else if (session.user.user_metadata?.full_name) {
             setFullName(session.user.user_metadata.full_name);
+          } else if (getAppleName()) {
+            setFullName(getAppleName());
           }
 
           if (uRow?.phone) {
@@ -118,30 +119,21 @@ export default function DriverRegisterScreen() {
     }
   };
 
-  const handleGoogleAuth = async () => {
-    setIsGoogleLoading(true);
-    setErrorMsg(null);
-    try {
-      await signInWithGoogle();
-      Haptics.success();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        const existing = await deliveryPersonService.getDeliveryPersonByUserId(session.user.id);
-        if (existing) {
-          router.replace('/(tabs)/livreur' as any);
-          return;
-        }
-        if (session.user.user_metadata?.full_name) setFullName(session.user.user_metadata.full_name);
-        if (session.user.email) setEmail(session.user.email);
-        const googlePic = session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture;
-        if (googlePic) setPhotoUri(googlePic);
-        setStep(2);
-      }
-    } catch (err: any) {
-      setErrorMsg(formatUserErrorMessage(err, 'Échec de la connexion Google'));
-    } finally {
-      setIsGoogleLoading(false);
+  const handleSocialSignedIn = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const existing = await deliveryPersonService.getDeliveryPersonByUserId(session.user.id);
+    if (existing) {
+      router.replace('/(tabs)/livreur' as any);
+      return;
     }
+    const meta = session.user.user_metadata;
+    const name = meta?.full_name || getAppleName();
+    if (name) setFullName((current) => current || name);
+    if (session.user.email) setEmail(session.user.email);
+    const picture = meta?.avatar_url || meta?.picture;
+    if (picture) setPhotoUri(picture);
+    setStep(2);
   };
 
   const canGoNext = (): boolean => {
@@ -203,13 +195,16 @@ export default function DriverRegisterScreen() {
                 p_email: email.trim(),
               });
               const provInfo = rpcOutcome<{ exists?: boolean; has_password?: boolean; provider?: string }>(provRaw);
-              if (provInfo?.exists && !provInfo?.has_password && provInfo?.provider === 'google') {
+              const provider = provInfo?.provider === 'google' ? 'Google' : provInfo?.provider === 'apple' ? 'Apple' : null;
+              if (provInfo?.exists && !provInfo?.has_password && provider) {
                 throw new Error(
-                  "Ce compte a été créé avec Google sur DaloaMarket. Aucun mot de passe n'a été défini pour cette adresse. Veuillez cliquer sur « Continuer avec Google » en haut pour activer votre profil livreur en 1 clic !"
+                  provider === 'Apple' && Platform.OS !== 'ios'
+                    ? 'Cette adresse a déjà un compte créé avec Apple sur un iPhone. Choisissez un mot de passe avec « Mot de passe oublié ? » sur l’écran de connexion.'
+                    : `Cette adresse a déjà un compte créé avec ${provider}. Revenez à la première étape et touchez « Continuer avec ${provider} ».`
                 );
               }
             } catch (rpcErr: any) {
-              if (rpcErr.message && rpcErr.message.includes('Continuer avec Google')) {
+              if (rpcErr?.message?.startsWith('Cette adresse a déjà un compte')) {
                 throw rpcErr;
               }
             }
@@ -365,8 +360,8 @@ export default function DriverRegisterScreen() {
               setConfirmPassword={setConfirmPassword}
               showPassword={showPassword}
               setShowPassword={setShowPassword}
-              onGoogleAuth={handleGoogleAuth}
-              isGoogleLoading={isGoogleLoading}
+              onSocialSignedIn={handleSocialSignedIn}
+              onSocialError={setErrorMsg}
               onGoToLogin={() => router.push('/auth/login' as any)}
             />
           )}

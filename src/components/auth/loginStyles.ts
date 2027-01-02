@@ -17,8 +17,8 @@ export const loginStyles = StyleSheet.create({
     marginBottom: spacing[4],
   },
   backBtn: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: radii.xl,
     backgroundColor: colors.bg.surface,
     borderWidth: 1,
@@ -27,16 +27,7 @@ export const loginStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   header: {
-    marginBottom: spacing[6],
-  },
-  iconBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: radii['2xl'],
-    backgroundColor: colors.primary[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing[3],
+    marginBottom: spacing[4],
   },
   title: {
     fontSize: 24,
@@ -48,7 +39,7 @@ export const loginStyles = StyleSheet.create({
     fontSize: 14,
     fontFamily: typography.families.normal,
     color: colors.text.muted,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   form: {
     backgroundColor: colors.bg.surface,
@@ -76,53 +67,25 @@ export const loginStyles = StyleSheet.create({
   },
   forgotBtn: {
     alignSelf: 'flex-end',
-    marginTop: -spacing[1],
-    marginBottom: spacing[1],
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: -spacing[3],
   },
   forgotText: {
     fontSize: 13,
     fontFamily: typography.families.semibold,
     color: colors.primary[700],
   },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginVertical: spacing[2],
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.border.subtle,
-  },
-  dividerText: {
-    fontSize: 12,
-    color: colors.text.subtle,
-    fontFamily: typography.families.medium,
-  },
-  googleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    paddingVertical: 13,
-    borderRadius: radii.xl,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  googleBtnText: {
-    fontSize: 14,
-    fontFamily: typography.families.semibold,
-    color: colors.text.DEFAULT,
-  },
   registerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing[5],
     gap: 4,
     flexWrap: 'wrap',
+  },
+  registerBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
   registerText: {
     fontSize: 13,

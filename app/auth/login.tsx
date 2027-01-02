@@ -4,17 +4,16 @@ import {
   ScrollView,
   TouchableOpacity,
   Text,
-  ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Bike, Lock, Mail, ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-react-native';
+import { Lock, Mail, ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-react-native';
 import { colors, spacing, Input, Button, KeyboardScreen } from '@daloa/ui';
 import { Haptics, formatUserErrorMessage } from '@daloa/utils';
 import { supabase, deliveryPersonService, rpcOutcome } from '@daloa/api';
 import { useDriverAuth } from '../../src/context/DriverAuthContext';
-import { signInWithGoogle } from '../../src/lib/googleAuth';
-import { GoogleIcon } from '../../src/components/GoogleIcon';
+import { SocialLogin } from '../../src/components/auth/SocialLogin';
 import { loginStyles as styles } from '../../src/components/auth/loginStyles';
 
 export default function DriverLoginScreen() {
@@ -26,7 +25,6 @@ export default function DriverLoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   React.useEffect(() => {
@@ -41,6 +39,17 @@ export default function DriverLoginScreen() {
       }
     }
   }, [isAuthenticated, profile, driverProfile, isAdmin, router]);
+
+  const goAfterLogin = async (userId: string) => {
+    const dp = await deliveryPersonService.getDeliveryPersonByUserId(userId);
+    if (dp) {
+      router.replace('/(tabs)/livreur' as any);
+      return;
+    }
+    const { data: userRow } = await supabase.from('users').select('role').eq('id', userId).maybeSingle();
+    const admin = userRow?.role === 'admin' || userRow?.role === 'superadmin';
+    router.replace((admin ? '/admin' : '/auth/register') as any);
+  };
 
   const handleLogin = async () => {
     if (!emailOrPhone.trim()) {
@@ -58,30 +67,20 @@ export default function DriverLoginScreen() {
       await login({ emailOrPhone: emailOrPhone.trim(), password });
       Haptics.success();
       const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user?.id) {
-        const dp = await deliveryPersonService.getDeliveryPersonByUserId(session.user.id);
-        if (dp) {
-          router.replace('/(tabs)/livreur' as any);
-          return;
-        }
-        const { data: userRow } = await supabase.from('users').select('role').eq('id', session.user.id).maybeSingle();
-        if (userRow?.role === 'admin' || userRow?.role === 'superadmin') {
-          router.replace('/admin' as any);
-        } else {
-          router.replace('/auth/register' as any);
-        }
-      } else {
-        router.replace('/(tabs)' as any);
-      }
+      if (session?.user?.id) await goAfterLogin(session.user.id);
+      else router.replace('/(tabs)' as any);
     } catch (err: any) {
       try {
         const { data: provRaw } = await supabase.rpc('get_auth_provider_for_email', {
           p_email: emailOrPhone.trim(),
         });
         const provInfo = rpcOutcome<{ exists?: boolean; has_password?: boolean; provider?: string }>(provRaw);
-        if (provInfo?.exists && !provInfo?.has_password && provInfo?.provider === 'google') {
+        const provider = provInfo?.provider === 'google' ? 'Google' : provInfo?.provider === 'apple' ? 'Apple' : null;
+        if (provInfo?.exists && !provInfo?.has_password && provider) {
           setErrorMsg(
-            "Ce compte a été créé avec Google sur DaloaMarket. Aucun mot de passe n'est configuré : veuillez cliquer sur « Continuer avec Google » ci-dessous."
+            provider === 'Apple' && Platform.OS !== 'ios'
+              ? 'Ce compte a été créé avec Apple sur un iPhone et n’a pas de mot de passe. Touchez « Mot de passe oublié ? » pour en choisir un.'
+              : `Ce compte a été créé avec ${provider} et n’a pas de mot de passe. Touchez « Continuer avec ${provider} ».`
           );
           return;
         }
@@ -89,33 +88,6 @@ export default function DriverLoginScreen() {
       setErrorMsg(formatUserErrorMessage(err, 'Identifiants livreur incorrects.'));
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleGoogleAuth = async () => {
-    setIsGoogleLoading(true);
-    setErrorMsg(null);
-    try {
-      await signInWithGoogle();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user?.id) {
-        Haptics.success();
-        const dp = await deliveryPersonService.getDeliveryPersonByUserId(session.user.id);
-        if (dp) {
-          router.replace('/(tabs)/livreur' as any);
-          return;
-        }
-        const { data: userRow } = await supabase.from('users').select('role').eq('id', session.user.id).maybeSingle();
-        if (userRow?.role === 'admin' || userRow?.role === 'superadmin') {
-          router.replace('/admin' as any);
-        } else {
-          router.replace('/auth/register' as any);
-        }
-      }
-    } catch (err: any) {
-      setErrorMsg(formatUserErrorMessage(err, 'Échec de la connexion avec Google'));
-    } finally {
-      setIsGoogleLoading(false);
     }
   };
 
@@ -131,7 +103,6 @@ export default function DriverLoginScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + spacing[3] }]}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Barre de retour supérieure */}
         <View style={styles.topBar}>
           <TouchableOpacity
             onPress={handleBack}
@@ -143,18 +114,11 @@ export default function DriverLoginScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* En-tête épuré */}
         <View style={styles.header}>
-          <View style={styles.iconBadge}>
-            <Bike size={26} color={colors.primary.DEFAULT} />
-          </View>
-          <Text style={styles.title}>Connexion Livreur</Text>
-          <Text style={styles.subtitle}>
-            Accédez à votre espace coursier et démarrez vos livraisons.
-          </Text>
+          <Text style={styles.title} accessibilityRole="header">Connexion livreur</Text>
+          <Text style={styles.subtitle}>Retrouvez vos courses et vos gains.</Text>
         </View>
 
-        {/* Formulaire sans surcharge */}
         <View style={styles.form}>
           {errorMsg && (
             <View style={styles.errorBox}>
@@ -163,8 +127,10 @@ export default function DriverLoginScreen() {
             </View>
           )}
 
+          <SocialLogin onSignedIn={goAfterLogin} onError={setErrorMsg} disabled={isLoading} />
+
           <Input
-            label="Adresse e-mail *"
+            label="Adresse e-mail"
             placeholder="Ex : coursier@gmail.com"
             keyboardType="email-address"
             value={emailOrPhone}
@@ -175,7 +141,7 @@ export default function DriverLoginScreen() {
 
           <View>
             <Input
-              label="Mot de passe *"
+              label="Mot de passe"
               placeholder="Votre mot de passe"
               value={password}
               onChangeText={setPassword}
@@ -201,6 +167,7 @@ export default function DriverLoginScreen() {
           <TouchableOpacity
             onPress={() => router.push('/auth/reset-password' as any)}
             style={styles.forgotBtn}
+            accessibilityRole="button"
             activeOpacity={0.7}
           >
             <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
@@ -215,33 +182,10 @@ export default function DriverLoginScreen() {
             fullWidth
           />
 
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>ou</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          {/* Google OAuth épuré */}
-          <TouchableOpacity
-            onPress={handleGoogleAuth}
-            disabled={isGoogleLoading || isLoading}
-            style={styles.googleBtn}
-            activeOpacity={0.85}
-          >
-            {isGoogleLoading ? (
-              <ActivityIndicator size="small" color={colors.grey[600]} />
-            ) : (
-              <GoogleIcon size={18} />
-            )}
-            <Text style={styles.googleBtnText}>
-              {isGoogleLoading ? 'Connexion Google…' : 'Continuer avec Google'}
-            </Text>
-          </TouchableOpacity>
-
           <View style={styles.registerRow}>
-            <Text style={styles.registerText}>Pas encore de compte ?</Text>
-            <TouchableOpacity onPress={() => router.push('/auth/register' as any)}>
-              <Text style={styles.registerLink}>Devenir coursier partenaire</Text>
+            <Text style={styles.registerText}>Pas encore livreur ?</Text>
+            <TouchableOpacity onPress={() => router.push('/auth/register' as any)} style={styles.registerBtn} accessibilityRole="button">
+              <Text style={styles.registerLink}>Créer mon compte</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -1,10 +1,10 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { AppPressable, AppText, Button, colors, spacing, typography } from '@daloa/ui';
 
 const STEPS = [
-  { title: 'Votre compte', sub: 'E-mail et mot de passe, ou Google' },
+  { title: 'Votre compte', sub: Platform.OS === 'ios' ? 'Apple, Google ou e-mail' : 'Google ou e-mail' },
   { title: 'Vos infos et votre Mobile Money', sub: 'Nom, téléphone, numéro pour vos gains' },
   { title: 'Votre engin et vos zones', sub: 'Moto ou tricycle, les quartiers où vous livrez' },
 ];
